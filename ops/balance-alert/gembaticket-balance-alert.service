@@ -1,0 +1,7 @@
+[Unit]
+Description=GembaTicket platform-wallet balance alert (e-mail to alerts@ below the threshold)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gembaticket-balance-alert

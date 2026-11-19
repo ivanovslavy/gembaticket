@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# GembaTicket platform-wallet balance alert (2026-11-19). Hourly (systemd timer).
+# 19.11.2026 an event stuck in "Deploying on-chain…" because the platform wallet that pays the gas had
+# 0.000236 GMB (createEvent ≈ 0.0047). This checks the wallet and e-mails ALERT_TO (alerts@gembamail.com,
+# watched by the Telegram bot) when it drops below THRESHOLD — once when it happens, again every 24 h while it
+# stays low, and once when it is topped up. Config: /etc/gembaticket-balance-alert.env (root 600, not in git):
+#   WALLET, THRESHOLD_GMB, RPCS (comma list), SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, ALERT_TO
+set -u
+CONF=${GEMBATICKET_BALANCE_ALERT_ENV:-/etc/gembaticket-balance-alert.env}
+STATE=/var/lib/gembaticket-balance-alert/state
+mkdir -p "$(dirname "$STATE")"
+CONF="$CONF" STATE="$STATE" exec python3 - <<'PY'
+import json, os, smtplib, ssl, socket, subprocess, time, urllib.request
+from email.message import EmailMessage
+c = dict(l.split("=", 1) for l in open(os.environ["CONF"]).read().splitlines() if "=" in l and not l.lstrip().startswith("#"))
+def log(prio, msg):
+    subprocess.run(["logger", "-t", "gembaticket-balance-alert", "-p", "daemon." + prio, "--", msg]); print(msg)
+wallet, thr = c["WALLET"], float(c.get("THRESHOLD_GMB", "1"))
+bal = None
+for rpc in [r.strip() for r in c.get("RPCS", "https://rpc1.gembascan.io").split(",") if r.strip()]:
+    try:
+        req = urllib.request.Request(rpc, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [wallet, "latest"]}).encode(),
+                                     headers={"content-type": "application/json", "user-agent": "gembaticket-balance-alert/1.0"})
+        bal = int(json.load(urllib.request.urlopen(req, timeout=15))["result"], 16) / 1e18; break
+    except Exception as e:
+        log("warning", f"rpc {rpc.split('/')[2]} failed: {e}")
+if bal is None:
+    log("err", "balance unknown — every RPC failed"); raise SystemExit(1)
+try: st = json.load(open(os.environ["STATE"]))
+except Exception: st = {"low": False, "last_mail": 0}
+def mail(subject, body):
+    m = EmailMessage(); m["From"] = f"GembaTicket monitor <{c['SMTP_USER']}>"; m["To"] = c["ALERT_TO"]
+    m["Subject"] = "[GembaTicket] " + subject
+    m.set_content(body + f"\n\nwallet: {wallet}\nexplorer: https://testnet.gembascan.io/address/{wallet}\nhost: {socket.gethostname()}\nlog: journalctl -t gembaticket-balance-alert\n")
+    try:
+        with smtplib.SMTP(c["SMTP_HOST"], int(c.get("SMTP_PORT", "587")), timeout=30) as s:
+            s.starttls(context=ssl.create_default_context()); s.login(c["SMTP_USER"], c["SMTP_PASS"]); s.send_message(m)
+        log("info", "alert e-mail sent: " + subject); return True
+    except Exception as e:
+        log("err", f"alert e-mail FAILED: {subject}: {e}"); return False
+now = time.time(); events = int(bal / 0.0047)
+if bal < thr:
+    if not st["low"] or now - st.get("last_mail", 0) > 24 * 3600:
+        if mail(f"platform wallet LOW: {bal:.4f} GMB",
+                f"The GembaTicket platform wallet has {bal:.6f} GMB — below the {thr} GMB alert level, enough for about {events} more event deployments.\n"
+                f"When it runs out, new events stay at \"Deploying on-chain…\" (the deploy worker retries 5 times, 5 minutes apart, then stops).\n"
+                f"Top it up on GembaBlockchain testnet, e.g. 20 GMB from the founder wallet."):
+            st["last_mail"] = now
+    st["low"] = True; log("warning", f"balance {bal:.6f} GMB < {thr}")
+else:
+    if st["low"]:
+        mail(f"platform wallet topped up: {bal:.4f} GMB", f"The GembaTicket platform wallet is back above {thr} GMB: {bal:.6f} GMB (about {events} event deployments).")
+    st["low"] = False
+json.dump(st, open(os.environ["STATE"], "w"))
+PY
