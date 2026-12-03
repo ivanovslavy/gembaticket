@@ -92,3 +92,16 @@ Raspberry Pi 5 (ARM64), Ubuntu Server, behind Apache + Cloudflare. [`DEPLOYMENT.
 `gembaticket-retention.timer` at 05:20 UTC with `--apply`; **run by hand it is a dry run** and writes
 nothing, which is how you inspect a period change before it deletes anything. Audit trail in
 `RetentionRun` / `RetentionItem`. See [`RETENTION.md`](./RETENTION.md).
+
+## Reservations, late payments, counts, scanner validity (2026-12-04)
+- **30 minutes for everything** (`config/reservation.js`, `PENDING_TTL_MIN` overrides): the GembaPay request is created with
+  `expiresInMinutes`, so the payment link dies with the reservation; the reaper (every minute) releases the tickets 2 minutes later.
+- **Late payment** (`services/latePaymentService.js`): `payment.completed` for tickets already released → places left and event on:
+  issued (PAID + claimHash inside the serializable supply check, then the normal e-mail); otherwise the order is refunded on the
+  organizer's GembaPay (`Idempotency-Key gt-late-<orderId>`, body never changes), buyer e-mail EN/BG/ES, notice to the organizer
+  (`late_payment` / `refund_failed`) and to `OPS_ALERT_EMAIL` (default: the alerts mailbox). Such tickets stay **CANCELED** with
+  `canceledAt` + `refundStatus` — a REFUNDED ticket still counts against the supply. The lifecycle tick retries pending ones.
+- **Counts**: `onChain.totalMinted` = `nftClaimed`; `_count.tickets` in event lists = sold only (`SOLD_COUNT`); reserved = `stats.pending`.
+- **Promo e-mail** carries the claim code and link, like a paid ticket.
+- **Scanner** `activeUntil`: past dates refused on create; `PATCH /api/dashboard/scanners/:id/validity` changes it.
+- Tests: `tests/e2e/late-payment-staging-e2e.js` (database copy, 35 checks).

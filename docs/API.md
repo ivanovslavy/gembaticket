@@ -89,6 +89,7 @@ Times: every date/time an organizer sends (event date, ticket-type sale and entr
 | POST | `/api/dashboard/scanners/:id/reveal` | Re-reveal the key from its AES-GCM copy; audit-logged. |
 | POST | `/api/dashboard/scanners/:id/pair` | One-time **pairing QR** `{ url, qrDataUrl, expiresAt }` — 10 minutes, single use, the token is in the URL fragment; the key is never shown. |
 | GET | `/api/dashboard/scanners/:id/logs` | Scan log. |
+| PATCH | `/api/dashboard/scanners/:id/validity` | `{ activeUntil: ISO date \| null }` — change until when the scanner works (the key stays). Past or invalid dates → `400`; audit-logged. |
 | DELETE | `/api/dashboard/scanners/:id` | Revoke. |
 | GET | `/api/dashboard/events/:eventId/actions` | Last 100 chain actions. |
 | POST | `/api/dashboard/events/:eventId/actions/estimate` · `/actions` | `{ fn, args }` — on-chain changes (supply, ticket types, sale toggle, operator). Free while fees are off. |

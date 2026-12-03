@@ -147,7 +147,8 @@ The behaviour branches by contract type.
 
 **ERC-721** — one card showing:
 
-- Minted / max supply.
+- Minted / max supply — NFTs really minted (claimed), not sales.
+- **Reserved, awaiting payment** — tickets held by unfinished checkouts (30 minutes), shown when there are any.
 - *Increase supply* form → `increaseSupply({ additional: N })`.
 
 **ERC-1155** — one row per ticket type:
@@ -251,6 +252,7 @@ Scanner devices authenticate gate staff against `/api/scanner/*`. From the dashb
 
 - `eventId` optional — omit for an all-events master key.
 - `zones` is an array of zone levels the device is allowed to admit.
+- `activeUntil` must be in the future (empty = no end). The calendar button of a scanner changes it later (`PATCH …/validity`); an expired scanner carries an **expired** badge and cannot be paired.
 - Response includes `apiKey` (plain, shown **once**). Written to the DB as:
   - `apiKeyHash` (bcrypt, hot-path compare on `/api/scanner/auth`).
   - `apiKeyPrefix` (first 8 chars, indexed — narrows the bcrypt candidate set to ≤5 rows).
