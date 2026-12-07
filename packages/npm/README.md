@@ -27,3 +27,8 @@ const all = await gt.feed();                        // every active event; gt.fe
 
 Docs: https://docs.gembaticket.com/catalog-api · OpenAPI: https://api.gembaticket.com/v1/openapi.json ·
 Terms: https://gembaticket.com/api-terms · License: MIT
+
+## Changelog
+
+- **1.0.1** — type for `partnerFeePercent` (present only for partners whose sales are approved, when the organizer allows partner sales).
+- **1.0.0** — first release.
