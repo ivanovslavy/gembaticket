@@ -152,6 +152,18 @@ The original client-pays `/sign` + `/confirm` routes are disabled (kept in the c
 |---|---|---|
 | GET  | `/health` | API health (DB + Redis) + chain-worker queue counts. |
 
+## Categories and places (partner-API plan 1.2, 2026-12-07)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/categories?locale=en\|bg\|es` | The category tree (Ticketmaster classifications): group → genre → sub-genre, names in that language. No internal ids; the "Undefined" group is never listed. |
+| GET | `/cities?country=BG&q=va` | Cities already used in that country (≤ 20) — the dashboard's suggestions. `country` must be one of the 249 ISO codes. |
+
+Creating an event (`POST /events`) needs `segmentKey` + `genreKey` (optional `subGenreKey`, each a child of the previous) and a
+structured address: `countryCode` (ISO, 249 codes), `city`, optional `postalCode`, `addressLine`; `venue` stays the
+name of the place. They change after creation only through the 2FA edit (`PATCH /events/:id`), never through the
+dashboard's plain update. Event responses carry `segment` / `genre` / `subGenre` as `{ key, nameEn, nameBg, nameEs }`.
+
 ## Rate limits
 
 | Group | Limit |
