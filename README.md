@@ -128,7 +128,8 @@ Any website or app can show GembaTicket events — images, prices, a buy link �
 - **Read-only API** at `https://api.gembaticket.com/v1`: `/events` (filters by country, city, category, dates,
   text; cursor pagination), `/events/{id}`, `/categories`, `/countries`, `/cities`, `/feed` (NDJSON, gzip,
   `updatedSince`), machine-readable description at [`/v1/openapi.json`](https://api.gembaticket.com/v1/openapi.json).
-  Limits 600/min and 50 000/day per key; `ETag`/`304`; no personal or payment data in any answer. Test keys
+  An embeddable **events widget** (`https://api.gembaticket.com/widget/v1.js`, two lines of HTML, no cookies,
+  Shadow DOM, ~4 KB gzip) shows the cards with a buy link. Limits 600/min and 50 000/day per key; `ETag`/`304`; no personal or payment data in any answer. Test keys
   return three sample events. Guide: [docs.gembaticket.com/catalog-api](https://docs.gembaticket.com/catalog-api).
 - **Selling through partners** with a commission chosen by the organizer (0.5–10%, invoiced by the partner to the
   organizer, GEMBA never holds the money) is defined in the Partner Sales Agreement and is being built; it is not
