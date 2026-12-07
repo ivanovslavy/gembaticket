@@ -113,6 +113,27 @@ role change issues a fresh token.
 
 **Buying a ticket never grants organizer tools** — upgrading is always a deliberate, logged step.
 
+## Partners & Catalog API
+
+Any website or app can show GembaTicket events — images, prices, a buy link — with a free, domain-bound key
+(live December 2026):
+
+- **Partner profile** in the dashboard (*Partner & API keys*), open to any account: site name, address, kind,
+  country, a partner code `P-XXXXXX` carried by every buy link. It is created only after accepting the Terms, the
+  Privacy Policy and the [Partner Sales Agreement](https://gembaticket.com/partner-agreement); acceptance is
+  recorded (version, time, IP, browser).
+- **Public keys** `gt_pub_live_…` / `gt_pub_test_…`, bound to the partner's domains; rotation keeps the old key
+  24 hours, revoke is immediate; every change is in an audit log. The first key accepts the
+  [API Terms of Use](https://gembaticket.com/api-terms).
+- **Read-only API** at `https://api.gembaticket.com/v1`: `/events` (filters by country, city, category, dates,
+  text; cursor pagination), `/events/{id}`, `/categories`, `/countries`, `/cities`, `/feed` (NDJSON, gzip,
+  `updatedSince`), machine-readable description at [`/v1/openapi.json`](https://api.gembaticket.com/v1/openapi.json).
+  Limits 600/min and 50 000/day per key; `ETag`/`304`; no personal or payment data in any answer. Test keys
+  return three sample events. Guide: [docs.gembaticket.com/catalog-api](https://docs.gembaticket.com/catalog-api).
+- **Selling through partners** with a commission chosen by the organizer (0.5–10%, invoiced by the partner to the
+  organizer, GEMBA never holds the money) is defined in the Partner Sales Agreement and is being built; it is not
+  open yet.
+
 ## Stack
 
 | Layer | Tech |
