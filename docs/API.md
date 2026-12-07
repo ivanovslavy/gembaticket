@@ -157,7 +157,10 @@ The original client-pays `/sign` + `/confirm` routes are disabled (kept in the c
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/categories?locale=en\|bg\|es` | The category tree (Ticketmaster classifications): group → genre → sub-genre, names in that language. No internal ids; the "Undefined" group is never listed. |
+| GET | `/places` | Countries and cities that have upcoming events (what the storefront filter offers). |
 | GET | `/cities?country=BG&q=va` | Cities already used in that country (≤ 20) — the dashboard's suggestions. `country` must be one of the 249 ISO codes. |
+
+The public list `GET /events` also takes `segment`, `genre`, `country`, `city` (slug), `from`, `to` (YYYY-MM-DD, whole days in Europe/Sofia); malformed values are ignored. Upcoming events are sorted by their date (nearest first), past and canceled ones most recent first.
 
 Creating an event (`POST /events`) needs `segmentKey` + `genreKey` (optional `subGenreKey`, each a child of the previous) and a
 structured address: `countryCode` (ISO, 249 codes), `city`, optional `postalCode`, `addressLine`; `venue` stays the
