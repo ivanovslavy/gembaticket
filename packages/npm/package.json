@@ -1,0 +1,20 @@
+{
+  "name": "gembaticket",
+  "version": "1.0.0",
+  "description": "GembaTicket Catalog API for JavaScript — events, categories, places and the feed, with ETag caching and cursor iteration. No dependencies.",
+  "type": "module",
+  "main": "./src/index.cjs",
+  "module": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "import": "./src/index.mjs", "require": "./src/index.cjs" } },
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "keywords": ["gembaticket", "events", "tickets", "catalog", "api", "sdk"],
+  "homepage": "https://docs.gembaticket.com/sdks",
+  "repository": { "type": "git", "url": "git+https://github.com/ivanovslavy/gembaticket.git", "directory": "packages/npm" },
+  "bugs": { "email": "contacts@gembaticket.com" },
+  "license": "MIT",
+  "author": "GEMBA EOOD <contacts@gembaticket.com>",
+  "sideEffects": false
+}

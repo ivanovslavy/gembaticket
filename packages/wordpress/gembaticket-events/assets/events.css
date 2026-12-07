@@ -1,0 +1,13 @@
+.gembaticket-events{--gtev-card:#fff;--gtev-fg:#14131a;--gtev-muted:#5d5a6b;--gtev-line:#e6e4ee;--gtev-accent:#4f46e5;--gtev-accent-fg:#fff}
+.gembaticket-events.gtev-theme-dark{--gtev-card:#17162a;--gtev-fg:#f3f2fa;--gtev-muted:#a9a6bd;--gtev-line:#2a2840;--gtev-accent:#818cf8;--gtev-accent-fg:#0f0e17}
+@media (prefers-color-scheme:dark){.gembaticket-events.gtev-theme-auto{--gtev-card:#17162a;--gtev-fg:#f3f2fa;--gtev-muted:#a9a6bd;--gtev-line:#2a2840;--gtev-accent:#818cf8;--gtev-accent-fg:#0f0e17}}
+.gembaticket-events .gtev-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.gembaticket-events .gtev-card{margin:0;background:var(--gtev-card);color:var(--gtev-fg);border:1px solid var(--gtev-line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.gembaticket-events .gtev-img{aspect-ratio:1200/630;background:var(--gtev-line);overflow:hidden}.gembaticket-events .gtev-img img{width:100%;height:100%;object-fit:cover;display:block;margin:0}
+.gembaticket-events .gtev-body{padding:12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.gembaticket-events .gtev-when{color:var(--gtev-accent);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.02em}
+.gembaticket-events .gtev-name{margin:0;font-size:16px;line-height:1.3;color:var(--gtev-fg)}.gembaticket-events .gtev-where{color:var(--gtev-muted);font-size:13px}
+.gembaticket-events .gtev-row{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gembaticket-events .gtev-price{font-weight:600}
+.gembaticket-events .gtev-buy{background:var(--gtev-accent);color:var(--gtev-accent-fg)!important;text-decoration:none!important;padding:7px 14px;border-radius:10px;font-weight:600;font-size:13px}
+.gembaticket-events .gtev-by{margin-top:10px;font-size:12px;color:var(--gtev-muted);text-align:right}.gembaticket-events .gtev-by a{color:inherit}

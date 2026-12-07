@@ -1,0 +1,58 @@
+// Runs against the live API with a temporary TEST key (sample events) and LIVE key (2 events made listable for the run).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { GembaTicket, GembaTicketError } from "../src/index.mjs";
+const T = process.env.GT_TEST_KEY, L = process.env.GT_LIVE_KEY;
+
+test("constructor refuses a missing or malformed key", () => {
+  assert.throws(() => new GembaTicket({}), TypeError);
+  assert.throws(() => new GembaTicket({ key: "abc" }), TypeError);
+});
+test("test key: the three sample events, in Bulgarian", async () => {
+  const gt = new GembaTicket({ key: T, lang: "bg" });
+  const p = await gt.events.list();
+  assert.equal(p.total, 3); assert.ok(p.data.every((e) => e.test && e.id.startsWith("test-")));
+  assert.equal(p.data[0].location.city.name, "Варна");
+  assert.equal((await gt.events.list({ segment: "sports" })).data.length, 1);
+  assert.ok(gt.rateLimit && gt.rateLimit.limit === 600);
+});
+test("get: one event, and null when it is not in the catalog", async () => {
+  const gt = new GembaTicket({ key: T });
+  assert.equal((await gt.events.get("test-0002")).name, "Sample: Derby Match");
+  assert.equal(await gt.events.get("00000000-0000-0000-0000-000000000000"), null);
+});
+test("iterate walks every page (live, limit 1)", async () => {
+  const gt = new GembaTicket({ key: L });
+  const seen = []; for await (const e of gt.events.iterate({ limit: 1 })) seen.push(e.id);
+  assert.equal(seen.length, 2); assert.notEqual(seen[0], seen[1]);
+});
+test("ETag: the second identical call is a 304 served from memory", async () => {
+  let n304 = 0; const f = async (...a) => { const r = await fetch(...a); if (r.status === 304) n304++; return r; };
+  const gt = new GembaTicket({ key: L, fetch: f });
+  const a = await gt.events.list({ country: "BG" }), b = await gt.events.list({ country: "BG" });
+  assert.equal(n304, 1); assert.deepEqual(a, b);
+});
+test("categories, countries, cities", async () => {
+  const gt = new GembaTicket({ key: L, lang: "es" });
+  assert.equal((await gt.categories()).find((c) => c.key === "music").name, "Música");
+  assert.ok((await gt.countries()).some((c) => c.code === "BG"));
+  assert.deepEqual((await gt.cities("BG")).map((c) => c.key).sort(), ["burgas", "varna"]);
+});
+test("feed: parsed NDJSON, buyUrl with the partner code, updatedSince", async () => {
+  const gt = new GembaTicket({ key: L });
+  const all = await gt.feed();
+  assert.equal(all.length, 2); assert.ok(all.every((e) => /\?ref=P-/.test(e.buyUrl)));
+  assert.equal((await gt.feed({ updatedSince: new Date(Date.now() + 3600e3) })).length, 0);
+});
+test("errors are GembaTicketError with the API code", async () => {
+  const gt = new GembaTicket({ key: "gt_pub_live_" + "x".repeat(32) });
+  await assert.rejects(gt.events.list(), (e) => e instanceof GembaTicketError && e.status === 401 && e.code === "invalid_key");
+  const g2 = new GembaTicket({ key: T });
+  await assert.rejects(g2.events.list({ status: "bogus" }), (e) => e.code === "bad_request" && e.status === 400);
+});
+test("CommonJS require works", () => {
+  const req = createRequire(import.meta.url);
+  const m = req("../src/index.cjs");
+  assert.equal(typeof m.GembaTicket, "function");
+});

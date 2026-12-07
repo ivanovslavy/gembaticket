@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "gembaticket/events",
+  "title": "GembaTicket events",
+  "category": "widgets",
+  "icon": "tickets-alt",
+  "description": "Upcoming GembaTicket events with a buy link, rendered on the server.",
+  "keywords": ["events", "tickets", "gembaticket"],
+  "textdomain": "gembaticket-events",
+  "attributes": {
+    "country": { "type": "string", "default": "" },
+    "city": { "type": "string", "default": "" },
+    "segment": { "type": "string", "default": "" },
+    "genre": { "type": "string", "default": "" },
+    "limit": { "type": "number", "default": 6 },
+    "lang": { "type": "string", "default": "" },
+    "theme": { "type": "string", "default": "" }
+  },
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "editorScript": "file:./editor.js",
+  "style": "gembaticket-events"
+}

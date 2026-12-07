@@ -131,6 +131,11 @@ Any website or app can show GembaTicket events — images, prices, a buy link �
   An embeddable **events widget** (`https://api.gembaticket.com/widget/v1.js`, two lines of HTML, no cookies,
   Shadow DOM, ~4 KB gzip) shows the cards with a buy link. Limits 600/min and 50 000/day per key; `ETag`/`304`; no personal or payment data in any answer. Test keys
   return three sample events. Guide: [docs.gembaticket.com/catalog-api](https://docs.gembaticket.com/catalog-api).
+- **Official packages** (MIT; the plugin GPL-2.0-or-later): npm [`gembaticket`](https://www.npmjs.com/package/gembaticket)
+  (source `packages/npm`), PHP `gembaticket/sdk` ([github.com/ivanovslavy/gembaticket-php](https://github.com/ivanovslavy/gembaticket-php)),
+  and the WordPress plugin **GembaTicket Events** (source `packages/wordpress/gembaticket-events`, download
+  [gembaticket.com/downloads/gembaticket-events.zip](https://gembaticket.com/downloads/gembaticket-events.zip)). Guide:
+  [docs.gembaticket.com/sdks](https://docs.gembaticket.com/sdks). Every API change is released in all three together.
 - **Selling through partners** with a commission chosen by the organizer (0.5–10%, invoiced by the partner to the
   organizer, GEMBA never holds the money) is defined in the Partner Sales Agreement and is being built; it is not
   open yet.
