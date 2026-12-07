@@ -8,6 +8,8 @@ export interface CatalogEvent {
   location: { venue: string | null; addressLine: string | null; postalCode: string | null; city: KeyName | null; country: { code: string; name: string } | null; timezone: string | null };
   startsAt: string; endsAt: string | null; images: { url: string }[]; ticketTypes: TicketType[];
   priceRange: { min: string; max: string; currency: string } | null; organizer: { id: string; name: string | null } | null; updatedAt: string; test?: boolean;
+  /** Only for partners with approved sales, when the organizer allows partner sales: commission in %. */
+  partnerFeePercent?: number;
 }
 export interface EventFilters {
   country?: string; city?: string; segment?: string; genre?: string; subGenre?: string; date?: string; from?: string; to?: string;
