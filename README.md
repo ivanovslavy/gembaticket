@@ -136,9 +136,7 @@ Any website or app can show GembaTicket events — images, prices, a buy link �
   and the WordPress plugin **GembaTicket Events** (source `packages/wordpress/gembaticket-events`, download
   [gembaticket.com/downloads/gembaticket-events.zip](https://gembaticket.com/downloads/gembaticket-events.zip)). Guide:
   [docs.gembaticket.com/sdks](https://docs.gembaticket.com/sdks). Every API change is released in all three together.
-- **Selling through partners** with a commission chosen by the organizer (0.5–10%, invoiced by the partner to the
-  organizer, GEMBA never holds the money) is defined in the Partner Sales Agreement and is being built; it is not
-  open yet.
+- **Selling through partners** (live): the organizer switches it on per event and sets the commission (0.5–10%); partners are verified automatically (domain, register/VIES, sanctions — Gemba Verify) with daily limits by level, sell through their link or the widget (attributed in the same visit, no cookies), and get monthly statements (CSV + PDF) on the 1st — the basis for their invoice to the organizer, paid within 14 days. Card/PayPal payments only for now; GEMBA never holds the money. Guides: [organizers](https://docs.gembaticket.com/partner-sales), [partners](https://docs.gembaticket.com/selling-as-a-partner).
 
 ## Stack
 
