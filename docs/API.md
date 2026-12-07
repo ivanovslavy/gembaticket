@@ -163,3 +163,5 @@ The original client-pays `/sign` + `/confirm` routes are disabled (kept in the c
 | Scanner | 120/min **per scanner device** (2026-10-21 — was per IP, which every door behind one venue NAT shared), heartbeat 60/min per device, 600/min per IP in front of auth; `/auth` 10/min |
 | Admin e-mail login | 10 / 15 min per IP + 10 failures per e-mail → 15 min lock; 2FA codes 15 / 15 min; account changes 15 / 15 min; codes to a new e-mail 5 / h (all fail closed) |
 | Webhooks | 100/min |
+
+**List size (07.12.2026, partner-API plan phase 0):** every list that takes `?limit` / `?page` caps `limit` at **100** (scanner logs: 500). A non-numeric, zero or negative `limit` falls back to the list's default (20 for events, 50 for tickets); `page` is at least 1. The answer's shape is unchanged.
