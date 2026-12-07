@@ -56,3 +56,23 @@ test("CommonJS require works", () => {
   const m = req("../src/index.cjs");
   assert.equal(typeof m.GembaTicket, "function");
 });
+test("direct checkout with a secret TEST key: a test order for a sample event", async () => {
+  const { GembaTicket } = await import("../src/index.mjs");
+  const gt = new GembaTicket({ key: process.env.GT_SEC_TEST_KEY });
+  const o = await gt.orders.create({ eventId: "test-0001", ticketTypeId: "1", quantity: 2, buyerEmail: "buyer@example.com", returnUrl: "https://mojsait.bg/thanks" });
+  assert.equal(o.test, true); assert.ok(o.orderId.startsWith("test-order-")); assert.ok(o.paymentUrl.includes("?ref=P-"));
+  await assert.rejects(gt.orders.create({ eventId: "test-0001", quantity: 11, buyerEmail: "b@example.com", returnUrl: "https://mojsait.bg/x" }), (e) => e.status === 400);
+});
+test("a public key cannot create orders", async () => {
+  const { GembaTicket } = await import("../src/index.mjs");
+  await assert.rejects(new GembaTicket({ key: process.env.GT_TEST_KEY }).orders.create({ eventId: "test-0001", quantity: 1, buyerEmail: "b@example.com", returnUrl: "https://mojsait.bg/x" }), (e) => e.code === "secret_key_required");
+});
+test("verifyWebhook: a valid signature passes, a tampered body or old timestamp does not", async () => {
+  const { verifyWebhook } = await import("../src/index.mjs");
+  const { createHmac } = await import("node:crypto");
+  const secret = "whsec_test", body = JSON.stringify({ event: "order.paid" }), t = Math.floor(Date.now() / 1000);
+  const h = `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}`;
+  assert.equal(await verifyWebhook(body, h, secret), true);
+  assert.equal(await verifyWebhook(body + " ", h, secret), false);
+  const old = t - 1000; assert.equal(await verifyWebhook(body, `t=${old},v1=${createHmac("sha256", secret).update(`${old}.${body}`).digest("hex")}`, secret), false);
+});

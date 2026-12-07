@@ -31,6 +31,15 @@ export declare class GembaTicket {
   countries(params?: { lang?: Lang }): Promise<{ code: string; name: string; events: number }[]>;
   cities(country: string, params?: { lang?: Lang }): Promise<{ key: string; name: string; events: number }[]>;
   feed(opts?: { updatedSince?: Date | string; lang?: Lang }): Promise<CatalogEvent[]>;
+  /** Direct checkout — secret key, server side only. */
+  orders: {
+    create(body: { eventId: string; ticketTypeId: string; quantity: number; buyerEmail: string; returnUrl: string; cancelUrl?: string }): Promise<PartnerOrder>;
+    get(orderId: string): Promise<PartnerOrderStatus | null>;
+  };
+  statements(): Promise<Record<string, unknown>[]>;
 }
+export interface PartnerOrder { orderId: string; status: "pending_payment"; eventId: string; quantity: number; paymentUrl: string; expiresAt: string; total?: string; currency?: string; feePercent?: number; commission?: string; ticketIds?: string[]; test?: boolean }
+export interface PartnerOrderStatus { orderId: string; eventId: string; status: "pending_payment" | "paid" | "canceled"; tickets: { id: string; status: string; refunded: boolean; commission: number | null; commissionStatus: string | null }[]; createdAt: string }
+export declare function verifyWebhook(rawBody: string, signatureHeader: string, secret: string, toleranceSeconds?: number): Promise<boolean>;
 export declare const VERSION: string;
 export default GembaTicket;
