@@ -33,32 +33,52 @@ door can reach **without internet**, and it is the single deciding authority for
 
 * **The hub is a scanner device** (`ScannerDevice.isHub = true`), created in the dashboard for ONE
   event (*Scanners → New scanner → "This is a venue hub"*), with its own `gtscan_` key. It is revoked
-  exactly like a scanner (dashboard → revoke): its JWT and sessions die, its rights return to the pool,
-  and the hub wipes itself the next time it hears from the cloud (`401`).
+  exactly like a scanner (dashboard → revoke): its JWT and sessions die, its rights return to the pool
+  when its lease ends, and the hub — the next time it hears from the cloud (`401` with a sync-only token)
+  — first hands in the entries it has not synced yet, then wipes itself. **One hub per event**
+  (a second one is refused, `409 hub-exists`).
+* **Lease (audit 3, 2026-12-08):** the hub's rights are leased for the event's offline-data limit
+  (`offlineMaxSnapshotAgeS`, 12 h by default). Every heartbeat/snapshot renews it; the engine refuses
+  everything once the lease has run out by the hub's own clock (the cloud frees the rights only after the
+  lease plus `clockSlackS`). `GET /hub/health` shows `leaseUntil`.
 * **Rights:** while a hub of the event is active, `offlineLeaseService` makes the hub the only
   candidate — new rights go to it, and a door that still holds rights hands them over through the
-  usual acknowledged release (heartbeat). The hub therefore receives **every seed of its event** in
-  its normal snapshot. Doors that talk to the cloud directly hold no rights meanwhile.
+  usual acknowledged release (heartbeat). The hub therefore receives the entry data of **every ticket of its event** in
+  its normal snapshot — for phone-signed tickets (v3, since 08.12.2026) only their PUBLIC keys; a seed only for a
+  ticket whose phone has no key yet. Doors that talk to the cloud directly hold no rights meanwhile.
 * **Doors** keep their own protocol with the cloud (snapshot, heartbeat, sync, pairing). Only the
   **entry** calls — `scan`, `activate`, `activate-manual` — go to the hub first:
   * scanner app: `scanner/src/config/api.js` — the API base is a run-time setting; the hub's address
     comes from the event's snapshot (`hub: { url, label }`, which the hub registers via
     `POST /api/scanner/hub/register`), or from `?hub=https://…` on the scanner URL once (`?hub=off`
-    clears it). A JWT is kept per base; the device's refresh token works at both.
+    clears it). A JWT is kept per base; at the hub the app signs in with its session's **hub token**.
   * Pi reader: `GEMBATICKET_HUB` (or the snapshot's advert) + `GEMBATICKET_API` (the cloud).
   * Fallback order: hub → cloud → the device's own offline engine. A hub that answers `503`
     (`fallback: true` — legacy QR, a ticket it doesn't hold, a revoked hub) sends the door to the cloud;
     an unreachable hub is skipped for 15 s.
-* **Door sign-in at the hub, with no internet:** the hub mirrors the event's doors
-  (`GET /api/scanner/hub/doors`, hub keys only): bcrypt hash of each door key, zones, revoked/expiry,
-  the device the key is bound to, and the sha256 of each live device session's refresh token. A door
-  signs in at the hub with its key (Pi) or its refresh token (scanner app, paired by QR) and gets a
-  hub-signed door token (HS256, the hub's own secret — worthless anywhere else). A revoked door, an
-  expired one, or a key bound to another device is refused at the hub as in the cloud.
+* **Door sign-in at the hub, with no internet (audit 3, SC-M8):** every device session the cloud makes
+  (pairing, key sign-in) carries a separate **hub token** (`gthd_…`, returned as `hubToken`; a session
+  from before gets one on its next `/refresh`). The cloud keeps only its sha256 and accepts it nowhere.
+  The hub mirrors the event's doors (`GET /api/scanner/hub/doors`, hub keys only): zones,
+  revoked/expiry, the device each key is bound to, and for each live session the **sha256 of its hub
+  token and its device id** — no key hash, no refresh-token hash. A door signs in at the hub with
+  `POST /api/scanner/hub-session { hubToken }` + `X-Scanner-Device` and gets a hub-signed door token
+  (HS256, the hub's own secret) that works only from that device. The hub refuses scanner keys and
+  refresh tokens outright (`400 use-hub-session`): a compromised hub can collect nothing that works in
+  the cloud. A door must therefore have signed in to the cloud once (pairing / key) before it can use
+  the hub — open the app on every door online before the event (step 1 below). A revoked door, an
+  expired one, or a key bound to another device is refused at the hub as in the cloud. An unknown hub
+  token makes the hub ask the cloud for its door list at most once per 20 s, and each address gets 10
+  unknown sign-ins a minute (SC-L3).
 * **Sync:** every admit is queued with a `clientId` and replayed to `POST /api/scanner/sync` with the
   `door` it was taken at (every 2 s while online). The cloud applies it idempotently, checks the
   door's own scope again, and writes the scan log **against the door**, with `via hub "<label>"`.
-  Conflicts (`also activated elsewhere`, `admitted after the event ended`) are recorded, never dropped.
+  Conflicts (`also activated elsewhere`, `admitted after the event ended`, `superseded_code` — admitted
+  with a QR its holder had moved to another phone) are recorded, never dropped; a decision the cloud did
+  not count (`rejected`) stays in the hub's database with its reason, is logged as `NOT COUNTED` and
+  counted in `/hub/health` (`notCounted`), and the organizer is notified by the cloud.
+* **Seed rotation (SC-M6):** when a holder moves a ticket's QR to another phone, the heartbeat lists it
+  under `reseed`; the hub drops that seed at once and fetches the new one with the next snapshot.
 * **A cloud door can still take a ticket** from the hub while both are online: the cloud asks the hub
   for the right back (heartbeat), the hub syncs, drops the seed, acknowledges — the usual hand-over.
 
@@ -66,15 +86,16 @@ door can reach **without internet**, and it is the single deciding authority for
 
 Same guards as the cloud's `/activate` and the offline engines: format → ticket → **event end**
 (`endsAt` from the snapshot; offline the hub closes `clockSlackS` early, like every offline engine) →
-status → the door's event and zones → entry window → the hub holds the right (seed) → HMAC → QR age
+status → the door's event and zones → entry window → the hub holds the right (public key or seed) → v3 signature (ECDSA P-256, public key) or v2 HMAC (seed) → QR age
 window (shared/qr-window.json; `+clockSlackS` while offline) → used. Then one transaction:
-`UPDATE tickets SET activated = 1 … WHERE id = ? AND activated = 0 AND own = 1` + the decision row.
+`UPDATE tickets SET activated = 1 … WHERE id = ? AND activated = 0 AND own = 1` + the decision row, which keeps the
+scanned code: the cloud counts the entry at sync only with it (SC-H2).
 Answers have the cloud's shape (`success`, `reason`, `activatedAt`, `zoneColor`, `zoneName`) plus
 `via: "hub"`, so the apps need no special case.
 
 ## Seed custody
 
-* Seeds, mirrored key hashes and the session lookup are sealed with **AES-256-GCM** under a data key
+* Seeds and the session lookup are sealed with **AES-256-GCM** under a data key
   = HKDF-SHA256(hub API key, per-install salt). The API key exists only in
   `/etc/gembaticket-hub/hub.env` (root, 0600, read by systemd); the database lives in
   `/var/lib/gembaticket-hub` (0700, service user `gthub`). A copy of the state directory alone reveals
@@ -94,12 +115,23 @@ IP or a self-signed name. The hub serves **`https://hub.<venue>.gembaticket.com`
 
 * **DNS on the venue LAN:** dnsmasq on the hub answers that name with the hub's LAN address (and
   hands out DHCP). The name does not have to exist in public DNS.
-* **Certificate:** issued **online, before the event**, by DNS-01 —
-  `hub/install/issue-cert-dns01.sh <name> <email>` with a Cloudflare API token scoped to
-  *Zone → DNS → Edit* for gembaticket.com, read from a file and shredded afterwards. Let's Encrypt
-  certificates last 90 days: issue within the month before the event. *No such token exists on our
-  servers today; the e2e uses a locally generated test CA instead (documented, not a shortcut in the
-  product).*
+* **Certificate (audit 3, SC-M10 — no DNS credential on a venue device):** issued **online, before
+  the event**, in three steps:
+  1. on the hub: `sudo hub/install/make-csr.sh hub.<venue>.gembaticket.com` — makes the hub's private
+     key (EC P-256, `/etc/gembaticket-hub/tls/privkey.pem`, root:gthub 0640; it never leaves the hub)
+     and a certificate request (`…/hub.<venue>.gembaticket.com.csr`, no secret in it);
+  2. the venue sends the `.csr` to the GembaTicket operator, who signs it **on our side** with
+     `hub/install/sign-hub-csr.sh <csr> <email> <out-dir>` (`CF_DNS_API_TOKEN_FILE=…`): it refuses any
+     request that is not exactly one `hub.<name>.gembaticket.com` with a P-256 / RSA ≥ 2048 key, then
+     runs certbot with `--csr` and the Cloudflare DNS-01 plugin (the token stays on the operator's
+     machine; its credentials file is shredded at the end). The installer removes this script from the
+     hub;
+  3. back on the hub: `sudo hub/install/install-cert.sh <fullchain.pem>` — installs it only if it is
+     for `HUB_NAME`, matches the hub's own key and is valid for at least a day, then restarts the hub.
+  Let's Encrypt certificates last 90 days: sign within the month before the event. *The DNS token is
+  not stored on our servers today; whoever runs step 2 provides it on their own machine. The flow was
+  tested locally with a test CA in place of Let's Encrypt (scripts' checks, key match, refusals) — not
+  yet against Let's Encrypt itself.*
 * CORS: the hub answers the scanner origin only (`HUB_CORS_ORIGINS`) and sends
   `Access-Control-Allow-Private-Network: true`. ⚠️ Recent Chrome versions ask the user once for
   *local network access* when a public site calls a LAN address — allow it on each door phone during
@@ -113,7 +145,8 @@ sudo hub/install/install.sh --iface eth0 --hub-ip 10.77.0.1 --name hub.myvenue.g
 sudo hub/install/install.sh --iface wlan0 --hub-ip 10.77.0.1 --name hub.myvenue.gembaticket.com \
      --ap --ssid "MyVenue Doors" --country BG
 sudo nano /etc/gembaticket-hub/hub.env          # HUB_API_KEY = the hub's key from the dashboard
-sudo CF_DNS_API_TOKEN_FILE=/root/cf-token hub/install/issue-cert-dns01.sh hub.myvenue.gembaticket.com ops@…
+sudo hub/install/make-csr.sh hub.myvenue.gembaticket.com     # send the .csr to the GembaTicket operator
+sudo hub/install/install-cert.sh ./hub.myvenue.gembaticket.com.fullchain.pem   # what the operator sent back
 curl --resolve hub.myvenue.gembaticket.com:443:10.77.0.1 https://hub.myvenue.gembaticket.com/hub/health
 ```
 
@@ -123,7 +156,7 @@ only `CAP_NET_BIND_SERVICE`), a static address (systemd-networkd), dnsmasq (DHCP
 optionally hostapd (WPA2/WPA3, passphrase generated and shown once), and an nftables table that lets
 the door network reach only HTTPS/DHCP/DNS on the hub and forwards nothing from it.
 Files: `hub/install/{install.sh, gembaticket-hub.service, hub.env.example, dnsmasq-venue.conf,
-hostapd-venue.conf, nftables-venue.nft, issue-cert-dns01.sh}`.
+hostapd-venue.conf, nftables-venue.nft, make-csr.sh, install-cert.sh}` (+ `sign-hub-csr.sh`, operator side).
 
 ## Operating it at an event
 
@@ -132,10 +165,12 @@ hostapd-venue.conf, nftables-venue.nft, issue-cert-dns01.sh}`.
    `doors` = the number of door scanners. Open the scanner app on every door once while online (it
    learns the hub from its snapshot and hands any right it held to the hub).
 2. **During:** the internet may come and go; the doors keep admitting through the hub. `health`
-   shows `online`, `pendingSync` (entries not yet in the cloud) and `conflicts`.
+   shows `online`, `pendingSync` (entries not yet in the cloud), `conflicts`, `notCounted` and
+   `leaseUntil` (without internet past it the hub stops admitting).
 3. **Hub fails:** doors fall back to the cloud (if the venue has internet) — the hub holds the
    rights, so the cloud asks for them back; if the hub is dead, **revoke it in the dashboard** and the
-   rights return to the pool. Keep the hub on a UPS.
+   rights return to the pool when its lease ends (the revoke API takes `releaseRightsNow: true` to free
+   them at once — only when the hub is known to be off). Keep the hub on a UPS.
 4. **After:** at the end the hub wipes its seeds by itself; revoke the hub key when the event is over.
 
 ## Limits, stated plainly
@@ -149,6 +184,16 @@ hostapd-venue.conf, nftables-venue.nft, issue-cert-dns01.sh}`.
   a Pi without a real-time clock that boots offline has no correct time at all — give the hub an RTC
   module or let it sync time once online before the event.
 * Chrome's local-network-access prompt (above) has not been tried on a real phone yet.
+* Audit 3 (2026-12-08): the hub changes (hub tokens, leases, reseed, rejected decisions, revoke hand-in,
+  certificate scripts) were tested **locally** against a mock cloud (`GembaTicket-scripts/audit-2026-12-08c/`),
+  not on a real Pi and not in the VM suite, which still speaks the previous sign-in (keys / refresh
+  tokens at the hub) and has to be adapted before its next run.
+* **SC-H1/H2 closed (2026-12-08):** the entry QR of a ticket is signed on the attendee's phone with a
+  non-extractable ECDSA P-256 key (`v3:<ticketId>:<ts>:<sig>`). The hub receives only the PUBLIC key of such a
+  ticket (`tickets.qr_pub`, not secret), so a stolen hub cannot draw a single valid code; every admit it syncs
+  carries the scanned code (`decisions.qr`) and the cloud refuses an admit without a valid one (`unproven`).
+  Seeds remain only for tickets whose phone has not registered a key (old browsers) — they die out as tickets
+  are opened. Tested locally (hub-v3-test.mjs 5/5, hub-test.mjs 11/11).
 
 ## Tests
 
