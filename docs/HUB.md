@@ -163,14 +163,16 @@ hostapd-venue.conf, nftables-venue.nft, make-csr.sh, install-cert.sh}` (+ `sign-
 1. **Before doors open, online:** dashboard → the event → Scanners: the hub shows the *venue hub*
    badge and its address. `https://hub…/hub/health` must show `rightsHeld` = the number of tickets and
    `doors` = the number of door scanners. Open the scanner app on every door once while online (it
-   learns the hub from its snapshot and hands any right it held to the hub).
+   learns the hub from its snapshot, signs in to it by itself and hands any right it held to the hub).
+   **Chrome on each door phone must be allowed to reach the local network** (it asks once; else: site settings of
+   scanner.gembaticket.com → Local network access → Allow) — without it the phone cannot reach the hub at all.
 2. **During:** the internet may come and go; the doors keep admitting through the hub. `health`
    shows `online`, `pendingSync` (entries not yet in the cloud), `conflicts`, `notCounted` and
    `leaseUntil` (without internet past it the hub stops admitting).
 3. **Hub fails:** doors fall back to the cloud (if the venue has internet) — the hub holds the
    rights, so the cloud asks for them back; if the hub is dead, **revoke it in the dashboard** and the
-   rights return to the pool when its lease ends (the revoke API takes `releaseRightsNow: true` to free
-   them at once — only when the hub is known to be off). Keep the hub on a UPS.
+   rights return to the pool at once (since 08.12.2026 a revoke frees them immediately; the API takes
+   `releaseRightsNow: false` to hold them until the lease ends instead). Keep the hub on a UPS.
 4. **After:** at the end the hub wipes its seeds by itself; revoke the hub key when the event is over.
 
 ## Limits, stated plainly
