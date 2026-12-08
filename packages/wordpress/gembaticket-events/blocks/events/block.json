@@ -2,6 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "gembaticket/events",
+  "version": "1.2.0",
   "title": "GembaTicket events",
   "category": "widgets",
   "icon": "tickets-alt",

@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       GembaTicket Events
- * Plugin URI:        https://docs.gembaticket.com/catalog-api
+ * Plugin URI:        https://docs.gembaticket.com/sdks
  * Description:       Show GembaTicket events on your site — a shortcode and a block, rendered on the server and cached, with a buy link that carries your partner code.
- * Version:           1.0.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      8.1
  * Author:            GEMBA EOOD
@@ -11,16 +11,19 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       gembaticket-events
+ * Update URI:        https://gembaticket.com/downloads/gembaticket-events.json
  */
 
 defined('ABSPATH') || exit;
 
-define('GEMBATICKET_EVENTS_VERSION', '1.0.0');
+define('GEMBATICKET_EVENTS_VERSION', '1.2.0');
 define('GEMBATICKET_EVENTS_FILE', __FILE__);
 
 require_once __DIR__ . '/includes/class-api.php';
 require_once __DIR__ . '/includes/class-render.php';
 require_once __DIR__ . '/includes/class-settings.php';
+// Copies downloaded from gembaticket.com update from there (Update URI above), never from a same-named plugin elsewhere.
+if (is_readable(__DIR__ . '/includes/class-updater.php')) { require_once __DIR__ . '/includes/class-updater.php'; GembaTicket_Events_Updater::init(); } // self-hosted-only
 
 add_action('init', static function (): void {
     add_shortcode('gembaticket_events', ['GembaTicket_Events_Render', 'shortcode']);

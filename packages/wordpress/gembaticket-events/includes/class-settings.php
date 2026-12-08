@@ -48,7 +48,7 @@ final class GembaTicket_Events_Settings
             <h1><?php esc_html_e('GembaTicket Events', 'gembaticket-events'); ?></h1>
             <p><?php echo wp_kses_post(sprintf(
                 /* translators: %s: dashboard URL */
-                __('Create a free public key in the GembaTicket dashboard under <a href="%s" target="_blank" rel="noopener">Partner &amp; API keys</a>, with this site’s domain allowed. Test keys show sample events only.', 'gembaticket-events'),
+                __('Create a free public key in the GembaTicket dashboard under <a href="%s" target="_blank" rel="noopener">Partner &amp; API keys</a>. The plugin calls the API from this server, not from the visitor’s browser, so the key’s list of domains does not apply here; a public key allows 10 000 calls a day from one server, and the cache keeps the plugin far below that. Test keys show sample events only.', 'gembaticket-events'),
                 'https://dashboard.gembaticket.com/partner'
             )); ?></p>
             <form method="post" action="options.php">
