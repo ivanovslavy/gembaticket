@@ -129,7 +129,7 @@ Any website or app can show GembaTicket events â€” images, prices, a buy link â€
   text; cursor pagination), `/events/{id}`, `/categories`, `/countries`, `/cities`, `/feed` (NDJSON, gzip,
   `updatedSince`), machine-readable description at [`/v1/openapi.json`](https://api.gembaticket.com/v1/openapi.json).
   An embeddable **events widget** (`https://api.gembaticket.com/widget/v1.js`, two lines of HTML, no cookies,
-  Shadow DOM, ~4 KB gzip) shows the cards with a buy link. Limits 600/min and 50 000/day per key; `ETag`/`304`; no personal or payment data in any answer. Test keys
+  Shadow DOM, ~4 KB gzip) shows the cards with a buy link. Limits 600/min per key, a day 50 000 per secret key and 10 000 per public key from one IP; `ETag`/`304`; no personal or payment data in any answer. Test keys
   return three sample events. Guide: [docs.gembaticket.com/catalog-api](https://docs.gembaticket.com/catalog-api).
 - **Official packages** (MIT; the plugin GPL-2.0-or-later): npm [`gembaticket`](https://www.npmjs.com/package/gembaticket)
   (source `packages/npm`), PHP [`gembaticket/sdk`](https://packagist.org/packages/gembaticket/sdk) (source [github.com/ivanovslavy/gembaticket-php](https://github.com/ivanovslavy/gembaticket-php)),
