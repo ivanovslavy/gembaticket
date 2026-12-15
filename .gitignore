@@ -114,3 +114,7 @@ backup/
 # backend/, frontend/ and scanner/ above. shared/qr-window.json is the QR acceptance window the
 # API, the scanner PWA and the Pi reader all read — product code, not documentation.
 shared/
+
+# The signing service (gembaticket-signer) is application source — kept in the PRIVATE repo like backend/ (15.12.2026)
+signer/
+hub/
