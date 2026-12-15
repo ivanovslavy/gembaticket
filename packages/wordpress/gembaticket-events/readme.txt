@@ -4,7 +4,7 @@ Tags: events, tickets, event calendar, ticketing, shortcode
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,10 @@ No.
 
 == Changelog ==
 
+= 1.3.1 =
+* Security: copies downloaded from gembaticket.com install an update only when its package carries our Ed25519 signature (checked before installing).
+* The block's own version number matches the plugin's.
+
 = 1.3.0 =
 * Event cards show the performers the organizer set for the event (up to five names).
 
@@ -65,6 +69,9 @@ No.
 * First release: shortcode, block, settings, server-side cache.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Signed updates for copies from gembaticket.com; block version fixed.
 
 = 1.3.0 =
 Shows the event's performers on the cards.
