@@ -17,7 +17,11 @@ gembaticket-listener         node backend/src/workers/eventListener.js
 gembaticket-chain-worker     node backend/src/workers/chainActivationWorker.js
 ```
 
-All run as an unprivileged user, all restart on failure.
+All run as unprivileged users and restart on failure. Since 15.12.2026 (security audit 4) `gembaticket-api`, `-scanner`,
+`-listener` and `-chain-worker` run as the dedicated system user **`gtapp`** (drop-in `audit4-user.conf`); it alone is in
+`gtsigner-clients`, so only these services can reach the signing service's socket. `gtapp` reads `backend/` through an ACL
+(`g:gtapp:rX`, inherited by new files) and `.env` (640, group gtapp), and writes only `backend/uploads/`. Scripts that call the
+signing service or read `.env` (deploys, end-to-end tests) run with `sudo -u gtapp`.
 
 One scheduled oneshot unit sits alongside them:
 

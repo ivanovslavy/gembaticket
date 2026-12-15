@@ -361,6 +361,6 @@ offline at the end).
 
 Every door admits every ticket exactly once without internet when the venue runs a local hub. Entry
 calls (`scan`, `activate`, `activate-manual`) go to the hub first (`config/api.js`: the API base is a
-run-time setting, the hub address comes from the snapshot's `hub` or `?hub=`), then the cloud, then the
+run-time setting, the hub address comes only from the snapshot's `hub` — not from a `?hub=` link, since 15.12.2026), then the cloud, then the
 local offline engine. See [`HUB.md`](./HUB.md).
 

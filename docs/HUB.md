@@ -50,8 +50,9 @@ door can reach **without internet**, and it is the single deciding authority for
   **entry** calls — `scan`, `activate`, `activate-manual` — go to the hub first:
   * scanner app: `scanner/src/config/api.js` — the API base is a run-time setting; the hub's address
     comes from the event's snapshot (`hub: { url, label }`, which the hub registers via
-    `POST /api/scanner/hub/register`), or from `?hub=https://…` on the scanner URL once (`?hub=off`
-    clears it). A JWT is kept per base; at the hub the app signs in with its session's **hub token**.
+    `POST /api/scanner/hub/register`). Since 15.12.2026 (security audit 4) a `?hub=` on the scanner URL no
+    longer overrides it — another organizer's box could otherwise collect a door's hub session. A JWT is kept
+    per base; at the hub the app signs in with its session's **hub token**.
   * Pi reader: `GEMBATICKET_HUB` (or the snapshot's advert) + `GEMBATICKET_API` (the cloud).
   * Fallback order: hub → cloud → the device's own offline engine. A hub that answers `503`
     (`fallback: true` — legacy QR, a ticket it doesn't hold, a revoked hub) sends the door to the cloud;
@@ -161,7 +162,8 @@ hostapd-venue.conf, nftables-venue.nft, make-csr.sh, install-cert.sh}` (+ `sign-
 ## Operating it at an event
 
 1. **Before doors open, online:** dashboard → the event → Scanners: the hub shows the *venue hub*
-   badge and its address. `https://hub…/hub/health` must show `rightsHeld` = the number of tickets and
+   badge and its address. `https://hub…/hub/health` (details only from the hub itself or a signed-in door — anyone else
+   on the venue network sees just `ok`/`online`) must show `rightsHeld` = the number of tickets and
    `doors` = the number of door scanners. Open the scanner app on every door once while online (it
    learns the hub from its snapshot, signs in to it by itself and hands any right it held to the hub).
    **Chrome on each door phone must be allowed to reach the local network** (it asks once; else: site settings of
