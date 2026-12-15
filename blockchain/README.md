@@ -34,7 +34,7 @@ Each event contract enforces strict role separation:
 | **Owner** | The platform's **offline cold key** by default — every contract is deployed owned by it. An organizer who wants the contract itself can ask in the dashboard and ownership is transferred to their linked wallet. | `transferOwnership`, `cancelEvent`, `endEvent`, `setPlatform`, `setMintSigner`, `setOperator`, `setRelayer`, `renounceOperator`, plus everything Operator can do |
 | **Operator** | Platform signer by default; `null` once the owner calls `renounceOperator` | `toggleSale`, `increaseSupply`, `toggleTicketType`, `increaseTypeSupply`, `addTicketType`, `setTokenURI`, `setTypeURI`, `updateBaseURI`, `setURI` |
 | **Platform** | Platform signer, one-time | `setupEvent` during deploy. Locked after setup. |
-| **Relayer** | A separate broadcasting wallet (backend `RELAYER_KEY`), re-pointed per clone at setup via `setRelayer`; owner-changeable. Added in **v3.1**. | Broadcasts `claimTicketFor(…)` and **pays the mint gas** |
+| **Relayer** | A separate broadcasting wallet (`RELAYER_KEY`, held by the signing service `gembaticket-signer` since I6), re-pointed per clone at setup via `setRelayer`; owner-changeable. Added in **v3.1**. | Broadcasts `claimTicketFor(…)` and **pays the mint gas** |
 | **MintSigner** | Platform signer's sibling key, EIP-191 off-chain signer; zero balance | Signs the claim authorization validated by **`claimTicketFor(…)`**; never submits a transaction |
 
 The Owner ↔ Operator check is implemented as `modifier onlyOwnerOrOperator` on the relevant functions in `EventContract721V3.sol` and `EventContract1155V3.sol`.
@@ -149,7 +149,7 @@ npx hardhat test                # 81 passing
 ```
 
 The `gemba` network is defined in `hardhat.config.js` (chainId 821207) and reads `GEMBA_RPC_URL`
-(defaulting to `https://rpc1.gembascan.io`) and `PLATFORM_SIGNER_KEY` from the environment. Note that
+(defaulting to `https://rpc1.gembascan.io`) and `PLATFORM_SIGNER_KEY` from the environment — since I6 (08.12.2026) that key is in no `.env`: root hands it to one deploy run only (the command is at the top of `hardhat.config.js`). Note that
 the checked-in `.env.example` is **stale** — it is an old backend-shaped file and does not list either
 of those two variables.
 

@@ -1,5 +1,11 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
+// I6 (08.12.2026): no hot key is in backend/.env or blockchain/.env any more — they are in the signing service
+// (gembaticket-signer, /etc/gembaticket-signer/keys.env, root 0400). The public role addresses come from the service's
+// socket; the deployer key (PLATFORM_SIGNER_KEY — the service refuses contract deployments) is handed to this one run by
+// root, never written to a file:
+//   sudo bash -c 'cd /gembaticket.com/blockchain && PLATFORM_SIGNER_KEY="$(sed -n "s/^PLATFORM_SIGNER_KEY=//p" /etc/gembaticket-signer/keys.env)" \
+//     setpriv --reuid=slavy --regid=slavy --init-groups env HOME=/home/slavy PLATFORM_SIGNER_KEY="$PLATFORM_SIGNER_KEY" npx hardhat run scripts/<script>.js --network gemba'
 
 module.exports = {
   solidity: {

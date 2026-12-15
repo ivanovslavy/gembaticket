@@ -34,10 +34,10 @@ GembaPay issues hosted-checkout URLs for three order-id prefixes (`deploy-*`, `t
 Every organizer-initiated on-chain change after deploy flows through one pipeline: estimate → invoice → webhook → `ChainJob` → receipt → (confirm + mirror + email) or (revert + refund + email). See [`CHAIN_ACTIONS.md`](./CHAIN_ACTIONS.md).
 
 ### Lazy mint
-Tickets don't hit the chain until the buyer clicks *Claim*. The API signs an EIP-712 message binding `(tokenId, buyerAddress, eventContract)` with `MINT_SIGNER_KEY`; the buyer's wallet submits `claim(…)` themselves. The mint-signer key is never used by the hot ticket-writing path.
+Tickets don't hit the chain until the buyer clicks *Claim*. The API signs an EIP-712 message binding `(tokenId, buyerAddress, eventContract)` with `MINT_SIGNER_KEY` (since I6, 08.12.2026, held by the signing service `gembaticket-signer` — the API asks it over a Unix socket); the buyer's wallet submits `claim(…)` themselves. The mint-signer key is never used by the hot ticket-writing path.
 
 ### Scanner
-Bcrypt `apiKeyHash` for hot-path auth, plus AES-256-GCM `(apiKeyEnc, apiKeyNonce)` for dashboard re-reveal, plus `apiKeyPrefix` (first 8 chars, indexed) to narrow bcrypt candidates to ≤5 rows. Master key is `SCANNER_KEY_SECRET` — 32-byte hex.
+Bcrypt `apiKeyHash` for hot-path auth, plus AES-256-GCM `(apiKeyEnc, apiKeyNonce)` for dashboard re-reveal, plus `apiKeyPrefix` (first 8 chars, indexed) to narrow bcrypt candidates to ≤5 rows. Master key is `SCANNER_KEY_SECRET` (in the signing service since I6 — encrypt/decrypt go over its socket) — 32-byte hex.
 
 Platform admins can additionally provision **master scanner keys** (`ScannerDevice.isMaster = true`, `organizerId = null`, `eventId = null`) that validate tickets for any event. They are one-reveal-only — no decrypt path — and live alongside organizer-scoped keys on the same table. See [`ADMIN_DASHBOARD.md`](./ADMIN_DASHBOARD.md#access--keys-access).
 

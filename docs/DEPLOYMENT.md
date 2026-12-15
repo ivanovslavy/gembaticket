@@ -130,11 +130,11 @@ sudo systemctl restart gembaticket-api gembaticket-chain-worker gembaticket-list
 
 - `DATABASE_URL`, `JWT_SECRET`
 - `REDIS_URL` (port 6380)
-- `ETHEREUM_RPC_URL`, `CHAIN_ID`, `REGISTRY_ADDRESS`, `ERC721_TEMPLATE`, `ERC1155_TEMPLATE`, `PLATFORM_SIGNER_KEY`, `MINT_SIGNER_KEY`
+- `ETHEREUM_RPC_URL`, `CHAIN_ID`, `REGISTRY_ADDRESS`, `ERC721_TEMPLATE`, `ERC1155_TEMPLATE`, `REGISTRY_V4_ADDRESS`; public addresses `PLATFORM_SIGNER_ADDRESS`, `MINT_SIGNER_ADDRESS`, `PLATFORM_WALLET`, `OWNER_COLD_ADDRESS`
+- **No private keys** (I6, 08.12.2026): `PLATFORM_SIGNER_KEY`, `RELAYER_KEY`, `OPERATOR_KEY`, `PLATFORM_ROLE_KEY`, `MINT_SIGNER_KEY`, `MINT_SIGNER_V4_KEY` and `SCANNER_KEY_SECRET` live in `/etc/gembaticket-signer/keys.env` (root 0400) and are used only by the signing service `gembaticket-signer` (`signer/`, unit `ops/signer/gembaticket-signer.service`, config `/etc/gembaticket-signer/signer.env` — template `ops/signer/signer.env.example`). The API user must be in the group `gtsigner-clients`. Details: `docs/AUDIT-FIXES-BG.md` → I6.
 - Fallback RPC pool (optional, appended after the public endpoints in `src/config/rpcEndpoints.js` — see [`BACKEND.md`](./BACKEND.md#rpc-resilience-fallbackjsonrpcprovider)): `INFURA_API_KEY`, `ALCHEMY_API_KEY`, `QUICKNODE_SEPOLIA_URL`, `ANKR_API_KEY_1`…`ANKR_API_KEY_5`, `MORALIS_API_KEY`, `GETBLOCK_BSC_TESTNET_URL`, `CHAINSTACK_BSC_MAINNET_URL`. **These names are legacy** and are read verbatim by `rpcEndpoints.js`: the live chain is GembaBlockchain (chainId 821207), and the Sepolia/BSC-flavoured names are dormant fallback slots, not an indication that those chains are in use
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_REPLY_TO`
 - `GEMBAPAY_API_URL`, `GEMBAPAY_API_KEY`, `GEMBAPAY_WEBHOOK_SECRET`
-- `SCANNER_KEY_SECRET` — 32-byte hex, reversible AES-256-GCM master key
 - `DASHBOARD_URL`, `PUBLIC_URL`, `ETHERSCAN_BASE`
 
 ### Frontend — per app `.env`

@@ -1,0 +1,26 @@
+{
+  "label": "test",
+  "network": "gemba",
+  "chainId": 821207,
+  "deployedAt": "2026-12-08T12:19:22.829Z",
+  "roles": {
+    "admin": "0xaB37145e7cbb0e68C59624418E66f684d55098F0",
+    "cloneOwner": "0xaB37145e7cbb0e68C59624418E66f684d55098F0",
+    "platformSigner": "0x56Ee422312C92eBa99EaaFa5Fe5c3a1CAF77B9c2",
+    "mintSigner": "0x37bBa2b3253cfd59f2a2a7888c758c30AF98d987",
+    "platform": "0x1Bbbc7Ba6eCd7FEc42BbDFF94348f54C49D479a9",
+    "operator": "0x359Ad02658150cc2a1f17C502caAc43b1369bF73",
+    "relayer": "0x2f9dC60f3ec7176A37E9b1c53528e313ad7Eba87"
+  },
+  "contracts": {
+    "EventContract721V4": "0xfE5eabF5b3fff177D7996bF9a057e17e3fB4D0aB",
+    "EventContract1155V4": "0xd97e0a3fCDfCD391af0400Eb99194143A1B82DAe",
+    "PlatformRegistryV4": "0x20A6cD0AaAF3543a25c97bf287c7A5CC84f927dC"
+  },
+  "txs": {
+    "EventContract721V4": "0x5e7b62d9cab5a9778cf210d587730d1670ad9810fa56f2ec3611bf92bc20aa7e",
+    "EventContract1155V4": "0x00465632666d3133712179fc801cae0f9a3044c6f242207f8021396d4eca019a",
+    "PlatformRegistryV4": "0xc946d8ee5d17eecdee1e7ad4343ee51a19a8c3ffa8a3b7285de10ec950a53ed0"
+  },
+  "registryDeployBlock": 6137879
+}

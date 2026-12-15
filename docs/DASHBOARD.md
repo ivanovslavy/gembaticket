@@ -260,7 +260,7 @@ Scanner devices authenticate gate staff against `/api/scanner/*`. From the dashb
 
 ### Re-reveal
 
-`POST /api/dashboard/scanners/:id/reveal` decrypts the ciphertext, writes a `ScanLog { action: "reveal" }` for audit, and returns the plain key. The master AES key is `SCANNER_KEY_SECRET` (32-byte hex), held only in backend env.
+`POST /api/dashboard/scanners/:id/reveal` decrypts the ciphertext, writes a `ScanLog { action: "reveal" }` for audit, and returns the plain key. The master AES key is `SCANNER_KEY_SECRET` (32-byte hex), held only by the signing service `gembaticket-signer` (I6, 08.12.2026), which does the decryption.
 
 ### Logs / revoke
 

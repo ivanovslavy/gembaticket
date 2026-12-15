@@ -198,7 +198,7 @@ All read/write calls to GembaBlockchain flow through `backend/src/utils/fallback
 - **Email OTP** (Redis-backed, 6-digit, 10-min TTL, 5 attempts, 30s resend cooldown).
 - **Cloudflare Turnstile** on `register` / `login` (optional).
 - **GembaPay webhooks** verified via HMAC-SHA256 over `req.rawBody` (captured in `express.json` `verify:` callback — do not strip).
-- **AES-256-GCM** for scanner key re-reveal (master key `SCANNER_KEY_SECRET` — 32-byte hex, or a passphrase stretched via SHA-256).
+- **AES-256-GCM** for scanner key re-reveal (master key `SCANNER_KEY_SECRET` — 32-byte hex, or a passphrase stretched with scrypt; since I6, 08.12.2026, held by the signing service `gembaticket-signer`, not by the API).
 - **On-chain**: claim signatures (EIP-191) bind `(eventContract, typeId?, claimHash, recipient)`; the mint-signer key never sends transactions. New events use the G1 templates (low-s only, no activation of unminted tokens).
 - **2FA** (email code or authenticator app) on every money- or event-changing action: date/venue edit, cancel, refunds.
 - **Deploy key**: one writer at a time (Redis lock shared by the API and the chain worker).

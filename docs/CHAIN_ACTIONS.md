@@ -22,7 +22,7 @@ Ownership (2026-10-23): every contract is owned by the platform's offline cold k
 | **Owner** | The platform's cold key; the organizer's linked wallet only after an approved ownership request | `transferOwnership`, `cancelEvent`, `endEvent`, `setPlatform`, `setMintSigner`, `setOperator`, `setRelayer`, `renounceOperator`, plus everything Operator can do |
 | **Operator** | Platform signer (default); `null` after `renounceOperator` | `toggleSale`, `increaseSupply`, `toggleTicketType`, `increaseTypeSupply`, `addTicketType`, `setTokenURI`, `setTypeURI`, `updateBaseURI`, `setURI` |
 | **Platform** | Platform signer, one-time | `setupEvent` during deploy. Locked after setup. |
-| **Relayer** | A separate broadcasting wallet (backend `RELAYER_KEY`), re-pointed per clone at setup via `setRelayer`; owner-changeable. Added in v3.1. | Broadcasts `claimTicketFor(…)` and **pays the mint gas** |
+| **Relayer** | A separate broadcasting wallet (`RELAYER_KEY`, held by the signing service `gembaticket-signer` since I6), re-pointed per clone at setup via `setRelayer`; owner-changeable. Added in v3.1. | Broadcasts `claimTicketFor(…)` and **pays the mint gas** |
 | **MintSigner** | Platform signer's sibling key, **EIP-191 `personal_sign`** (not EIP-712); zero balance | Signs the claim authorization validated by **`claimTicketFor(…)`** |
 
 The Owner ↔ Operator check is implemented as `modifier onlyOwnerOrOperator` on the relevant functions in `EventContract721V3.sol` and `EventContract1155V3.sol` — the V3 pair is what the registry clones today.

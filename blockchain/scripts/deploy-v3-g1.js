@@ -18,8 +18,10 @@ async function main() {
   const backendEnv = require("dotenv").parse(fs.readFileSync(path.join(__dirname, "../../backend/.env")));
   const { ethers } = hre;
   const cold = ethers.getAddress(backendEnv.OWNER_COLD_ADDRESS);
-  const platformRole = new ethers.Wallet(backendEnv.PLATFORM_ROLE_KEY).address;
-  const mintSigner = new ethers.Wallet(backendEnv.MINT_SIGNER_KEY).address;
+  // I6: the role keys are in the signing service — their public addresses come from its socket (see hardhat.config.js).
+  const A = JSON.parse(require("child_process").execFileSync("curl", ["-sf", "--unix-socket", "/run/gembaticket-signer/sock", "http://signer/addresses"]));
+  const platformRole = A.platformRole;
+  const mintSigner = A.mint;
 
   const [deployer] = await ethers.getSigners();
   const reg = await ethers.getContractAt("PlatformRegistry", REGISTRY);
