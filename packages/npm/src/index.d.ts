@@ -12,7 +12,9 @@ export interface CatalogEvent {
   location: { venue: string | null; addressLine: string | null; postalCode: string | null; city: KeyName | null; country: { code: string; name: string } | null; timezone: string | null };
   startsAt: string; endsAt: string | null; images: { url: string }[]; ticketTypes: TicketType[];
   /** Over every listed ticket type (on sale or not). For "from …" use the types with onSale. */
-  priceRange: { min: string; max: string; currency: string } | null; organizer: { id: string; name: string | null } | null; updatedAt: string;
+  priceRange: { min: string; max: string; currency: string } | null; organizer: { id: string; name: string | null; url: string | null } | null;
+  /** Performers / artists in the organizer's order (since 1.3.0; empty when not set). */
+  performers: { name: string; type: "person" | "group" }[]; updatedAt: string;
   /** Present (true) only on test-mode sample events. */
   test?: boolean;
   /** Only for partners with approved sales, when the organizer allows partner sales: commission in %. */

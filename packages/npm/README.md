@@ -42,6 +42,8 @@ Terms: https://gembaticket.com/api-terms · License: MIT
 
 ## Changelog
 
+- **1.3.0** — events carry `performers` (`[{ name, type: "person" | "group" }]`) and `organizer.url`; `organizer.name` is the
+  organizer's public name for that event when set (types; the client needed no change).
 - **1.2.0** — audit fixes: `verifyWebhook` throws on an empty secret and uses Web Crypto (no `node:` import, no
   `Buffer`; also accepts the body as bytes); `iterate({ cursor })` starts from that cursor; the timeout covers the
   body; the ETag cache is bounded, skips cursor pages and partner data and returns copies; invalid JSON is a

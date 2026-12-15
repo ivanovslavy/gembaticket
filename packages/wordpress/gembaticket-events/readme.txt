@@ -2,9 +2,9 @@
 Contributors: gembait
 Tags: events, tickets, event calendar, ticketing, shortcode
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,9 @@ No.
 
 == Changelog ==
 
+= 1.3.0 =
+* Event cards show the performers the organizer set for the event (up to five names).
+
 = 1.2.0 =
 * Price and availability from the ticket types on sale now: "On sale soon" instead of "Sold out" before the sale starts; "from"/"Free" only from tickets on sale.
 * A failed API call is cached for a minute (or the API's Retry-After, at most 15 minutes) and the last good list is shown meanwhile, so a slow or unavailable API no longer slows every page; the request timeout is 5 seconds.
@@ -62,6 +65,9 @@ No.
 * First release: shortcode, block, settings, server-side cache.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Shows the event's performers on the cards.
 
 = 1.2.0 =
 Correct "sold out" / "on sale soon" labels and prices, faster pages when the API is unavailable, and the block in the editor on WordPress 6.0–6.4.

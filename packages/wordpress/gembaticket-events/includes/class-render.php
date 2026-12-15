@@ -169,6 +169,12 @@ final class GembaTicket_Events_Render
         }
         $h .= '<div class="gtev-body"><div class="gtev-when">' . esc_html((string) $when) . '</div><h3 class="gtev-name">' . esc_html($name) . '</h3>';
         if ($place !== '') { $h .= '<div class="gtev-where">' . esc_html($place) . '</div>'; }
+        // 1.3.0: the performers the organizer set for the event (Catalog API `performers`, since 15.12.2026)
+        $who = [];
+        foreach ((array) ($e['performers'] ?? []) as $p) {
+            if (is_array($p) && isset($p['name']) && is_string($p['name']) && trim($p['name']) !== '') { $who[] = trim($p['name']); }
+        }
+        if ($who) { $h .= '<div class="gtev-who">' . esc_html(implode(', ', array_slice($who, 0, 5))) . '</div>'; }
         $h .= '<div class="gtev-row"><span class="gtev-price">' . esc_html($price) . '</span>';
         if (str_starts_with($buy, 'https://gembaticket.com/')) {
             $h .= '<a class="gtev-buy" href="' . esc_url($buy) . '" target="_blank" rel="noopener" aria-label="' . esc_attr($t['buy'] . ': ' . $name) . '">' . esc_html($t['buy']) . '</a>';
