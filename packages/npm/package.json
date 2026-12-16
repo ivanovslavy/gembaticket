@@ -1,6 +1,6 @@
 {
   "name": "gembaticket",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "GembaTicket Catalog API for JavaScript \u2014 events, categories, places and the feed; partner direct checkout, statements and webhook verification. No dependencies.",
   "type": "module",
   "main": "./src/index.cjs",

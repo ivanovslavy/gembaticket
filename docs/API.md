@@ -183,3 +183,25 @@ dashboard's plain update. Event responses carry `segment` / `genre` / `subGenre`
 | Webhooks | 100/min |
 
 **List size (07.12.2026, partner-API plan phase 0):** every list that takes `?limit` / `?page` caps `limit` at **100** (scanner logs: 500). A non-numeric, zero or negative `limit` falls back to the list's default (20 for events, 50 for tickets); `page` is at least 1. The answer's shape is unchanged.
+
+## Organizer API — `/v1/organizer` (16.12.2026)
+
+Server-only (a request with `Origin` → 403 `secret_key_in_browser`). Key `Authorization: Bearer gt_org_<mode>_…` (ApiKey kind `org`,
+hash only, optional IP list; created / rotated in the dashboard with the second factor). The key's mode is the world: ids of another
+organizer or the other mode → 404. Live keys need `listingApprovedAt`. The handlers are the dashboard's (`routes/v1Organizer.js`,
+called as the organizer with `X-GT-Mode` = key mode); errors are reshaped to `{ error: { code, message } }`.
+
+| Method | Path | |
+|---|---|---|
+| GET | `/stats`, `/events`, `/events/:id`, `/events/:id/tickets`, `/events/:id/partner-terms`, `/events/:id/partner-sales`, `/events/:id/discount-codes`, `/tickets/:id/refund-info` | reading |
+| POST | `/events` (JSON or multipart with `poster`) · `/events/:id/deploy` (limit live 2/min, 10/h, 30/24 h; test ×5) · `/events/:id/discount-codes` · `/events/:id/refunds/retry` | |
+| PATCH / PUT / DELETE | `/events/:id`, `/events/:id/people`, `/events/:id/toggle-sales`, `/events/:id/partner-terms`, `/discount-codes/:id` | |
+| **signed** | `PATCH /events/:id/details` · `PATCH /ticket-types/:id/schedule` (windows) · `POST /events/:id/cancel` · `POST /tickets/:id/refund` · `POST /events/:id/refunds/refund-all` | per-day limits, audit `org_api.*`, e-mail |
+
+Confirmation signature (`services/orgApiConfirm.js`): headers `X-GT-Timestamp` (≤ 5 min), `X-GT-Nonce` (once, Redis, fail closed),
+`X-GT-Signature` = base64 Ed25519 over `GT-CONFIRM-1\n<METHOD>\n<originalUrl>\n<sha256 hex of rawBody>\n<ts>\n<nonce>`. The public key
+(`Organizer.apiConfirmKey`) is set from the dashboard (`PUT /api/dashboard/org-api/confirm-key`, second factor); the pair is generated in
+the browser (Web Crypto). After a verified signature the router sets `req.apiConfirmed`, which the dashboard handlers accept instead of
+the 2FA code. Dashboard: `GET /api/dashboard/org-api`, `POST …/request-code`, `POST …/keys`, `POST …/keys/:id/rotate`, `DELETE …/keys/:id`.
+Limits in `.env`: `ORG_API_*` (read/write per minute and day, deploys, dangerous actions per day, `ORG_API_TEST_FACTOR`,
+`ORG_API_LIMIT_FACTORS` = JSON { organizerId: factor } for a higher limit set by the admin).

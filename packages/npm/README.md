@@ -18,6 +18,16 @@ const places = await gt.cities("BG");
 const all = await gt.feed();                        // every active event; gt.feed({ updatedSince }) for changes
 ```
 
+- **Organizer API (1.5.0):** manage your own events from your server with an organizer key (dashboard → Settings → API):
+
+  ```js
+  import { GembaTicketOrganizer } from "gembaticket";
+  const org = new GembaTicketOrganizer({ key: process.env.GT_ORG_KEY, confirmKey: fs.readFileSync("gembaticket-confirmation-key.pem", "utf8") });
+  const ev = await org.events.create({ name: "Jazz Night", eventType: 1, maxSupply: 300, description: "…", venue: "…", eventDate: "2027-03-01T20:00", timezone: "Europe/Sofia", /* category, place, ticketTypes … */ });
+  await org.events.deploy(ev.id);
+  await org.events.cancel(ev.id, { refundMode: "auto" }); // signed with confirmKey
+  ```
+  A test key works only with test events, a live key only with live ones. Guide: https://docs.gembaticket.com/organizer-api
 - **Keys:** create a free public key in the dashboard (*Partner & API keys*) and allow your domains. Test keys
   (`gt_pub_test_…`) return the organizers' **test events** (bought with test payments, never listed nor indexed) and
   three sample events; live keys return only live events. Every event carries `mode` (`"test"` | `"live"`). The domain list applies to browsers; calls from your server carry no
@@ -43,6 +53,9 @@ Terms: https://gembaticket.com/api-terms · License: MIT
 
 ## Changelog
 
+- **1.5.0** — the **Organizer API**: `GembaTicketOrganizer` manages your own events from your server (create, edit, deploy,
+  tickets, discount codes, partner terms, statistics); dangerous actions (cancel, refunds, date / venue, sale and entry windows)
+  are signed with your Ed25519 confirmation key (`confirmKey`, the PEM from the dashboard), which never leaves your server.
 - **1.4.0** — test / live mode: every event carries `mode` (`"test"` | `"live"`); a test key now also returns the
   organizers' test events (and orders from them are paid with GembaPay test payments, never commission). Types only.
 - **1.3.0** — events carry `performers` (`[{ name, type: "person" | "group" }]`) and `organizer.url`; `organizer.name` is the

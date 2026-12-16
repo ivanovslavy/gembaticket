@@ -96,3 +96,38 @@ export interface PartnerStatement {
 export declare function verifyWebhook(rawBody: string | Uint8Array, signatureHeader: string | null | undefined, secret: string, toleranceSeconds?: number): Promise<boolean>;
 export declare const VERSION: string;
 export default GembaTicket;
+
+/** Organizer API (1.5.0): your own events from your own SERVER (never a browser). Responses are the dashboard's objects. */
+export interface OrganizerOptions {
+  /** gt_org_live_… / gt_org_test_… (dashboard → Settings → API) */
+  key: string;
+  /** the private Ed25519 confirmation key (PKCS#8 PEM) — only for dangerous actions; it never leaves your server */
+  confirmKey?: string; baseUrl?: string; fetch?: typeof fetch; timeoutMs?: number;
+}
+export class GembaTicketOrganizer {
+  constructor(opts: OrganizerOptions);
+  readonly mode: "live" | "test"; baseUrl: string; timeoutMs: number;
+  rateLimit: { limit: number; remaining: number } | null;
+  stats(): Promise<any>;
+  events: {
+    list(params?: { status?: string; page?: number; limit?: number }): Promise<any>;
+    get(eventId: string): Promise<any>;
+    create(fields: Record<string, unknown>, opts?: { poster?: Blob | Uint8Array; posterName?: string }): Promise<any>;
+    update(eventId: string, fields: Record<string, unknown>): Promise<any>;
+    updatePeople(eventId: string, fields: Record<string, unknown>): Promise<any>;
+    deploy(eventId: string): Promise<any>;
+    toggleSales(eventId: string, fields?: Record<string, unknown>): Promise<any>;
+    tickets(eventId: string, params?: Record<string, string | number>): Promise<any>;
+    partnerTerms(eventId: string): Promise<any>;
+    setPartnerTerms(eventId: string, fields: Record<string, unknown>): Promise<any>;
+    partnerSales(eventId: string): Promise<any>;
+    retryRefunds(eventId: string): Promise<any>;
+    /** signed with confirmKey */ changeDetails(eventId: string, fields: { eventDate: string; endDate?: string; venue: string; timezone?: string }): Promise<any>;
+    /** signed with confirmKey */ cancel(eventId: string, fields: { refundMode: "auto" | "manual"; reason?: string }): Promise<any>;
+    /** signed with confirmKey */ refundAll(eventId: string): Promise<any>;
+  };
+  ticketTypes: { /** sale / entry windows are signed with confirmKey */ schedule(ticketTypeId: string, fields: Record<string, unknown>): Promise<any> };
+  tickets: { /** signed with confirmKey */ refund(ticketId: string): Promise<any>; refundInfo(ticketId: string): Promise<any> };
+  discountCodes: { list(eventId: string): Promise<any>; create(eventId: string, fields: Record<string, unknown>): Promise<any>; update(codeId: string, fields: Record<string, unknown>): Promise<any>; delete(codeId: string): Promise<any> };
+  request(method: string, path: string, body?: unknown, opts?: { signed?: boolean }): Promise<any>;
+}

@@ -1,7 +1,7 @@
-// gembaticket (npm) — the GembaTicket Catalog API for JavaScript (Node ≥ 20.19, Deno, Bun, browsers). No dependencies.
+// gembaticket (npm) — the GembaTicket Catalog API (and, since 1.5.0, the Organizer API) for JavaScript (Node ≥ 20.19, Deno, Bun, browsers). No dependencies.
 // Docs: https://docs.gembaticket.com/catalog-api · OpenAPI: https://api.gembaticket.com/v1/openapi.json
 const DEFAULT_BASE = "https://api.gembaticket.com/v1";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const KEY_RE = /^gt_(pub|sec)_(live|test)_[0-9A-Za-z]{32,40}$/;
 const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_CHARS = 4_000_000; // ~ the total size of the cached JSON texts
@@ -195,6 +195,132 @@ export async function verifyWebhook(rawBody, signatureHeader, secret, toleranceS
   const tail = rawBody instanceof Uint8Array ? rawBody : enc.encode(String(rawBody)); // a string, or the raw bytes (a Uint8Array, e.g. a Node buffer)
   const data = new Uint8Array(head.length + tail.length); data.set(head); data.set(tail, head.length);
   return subtle.verify("HMAC", key, hexToBytes(m[2]), data); // constant-time compare
+}
+
+// ── Organizer API (1.5.0, 16.12.2026) ────────────────────────────────────────────────────────────────────────────────
+// Your own events from your own SERVER: new GembaTicketOrganizer({ key: "gt_org_test_…", confirmKey: pemString }).
+// confirmKey = the private Ed25519 confirmation key (PKCS#8 PEM) you downloaded from the dashboard (Settings → API); it is
+// needed only for dangerous actions (cancel, refunds, date / venue, sale and entry windows) and never leaves your server.
+const ORG_KEY_RE = /^gt_org_(live|test)_[0-9A-Za-z]{40}$/;
+const ORG_BASE = "https://api.gembaticket.com/v1/organizer";
+const WINDOWS = ["saleStartsAt", "saleEndsAt", "validFrom", "validUntil"];
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const b64 = (buf) => { let s = ""; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
+function pemToDer(pem) {
+  const m = /-----BEGIN PRIVATE KEY-----([\s\S]+?)-----END PRIVATE KEY-----/.exec(String(pem || ""));
+  if (!m) throw new TypeError("GembaTicketOrganizer: confirmKey must be the PKCS#8 PEM from the dashboard (-----BEGIN PRIVATE KEY-----)");
+  const bin = atob(m[1].replace(/\s+/g, "")); const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export class GembaTicketOrganizer {
+  #key; #fetch; #confirmPem; #signKey = null;
+
+  /** @param {{ key: string, confirmKey?: string, baseUrl?: string, fetch?: typeof fetch, timeoutMs?: number }} opts */
+  constructor(opts = {}) {
+    if (isBrowser()) throw new TypeError("GembaTicketOrganizer: the Organizer API is for servers only — never use an organizer key in a browser");
+    if (!opts || !ORG_KEY_RE.test(String(opts.key || ""))) throw new TypeError("GembaTicketOrganizer: an organizer key like gt_org_test_… is required");
+    this.#key = opts.key;
+    this.mode = opts.key.startsWith("gt_org_live_") ? "live" : "test";
+    this.#confirmPem = opts.confirmKey || null;
+    if (this.#confirmPem) pemToDer(this.#confirmPem); // fail early on a wrong file
+    this.baseUrl = checkBaseUrl(opts.baseUrl || ORG_BASE);
+    const f = opts.fetch || globalThis.fetch;
+    if (typeof f !== "function") throw new TypeError("GembaTicketOrganizer: no fetch available — pass opts.fetch");
+    this.#fetch = opts.fetch ? f : f.bind(globalThis);
+    const t = opts.timeoutMs ?? 30000;
+    if (!Number.isFinite(t) || t <= 0) throw new TypeError("GembaTicketOrganizer: timeoutMs must be a positive number");
+    this.timeoutMs = t;
+    this.rateLimit = null;
+    const s = this, id = (x) => encodeURIComponent(String(x));
+    this.events = {
+      list: (params = {}) => s.request("GET", `/events${query(params)}`),
+      get: (eventId) => s.request("GET", `/events/${id(eventId)}`),
+      /** create(fields, { poster?: Blob | Uint8Array, posterName? }) — a draft in the key's mode; deploy() puts it on the chain */
+      create: (fields, { poster, posterName = "poster.jpg" } = {}) => s.request("POST", "/events", fields, { poster, posterName }),
+      update: (eventId, fields) => s.request("PATCH", `/events/${id(eventId)}`, fields),
+      updatePeople: (eventId, fields) => s.request("PATCH", `/events/${id(eventId)}/people`, fields),
+      deploy: (eventId) => s.request("POST", `/events/${id(eventId)}/deploy`, {}),
+      toggleSales: (eventId, fields = {}) => s.request("PATCH", `/events/${id(eventId)}/toggle-sales`, fields),
+      tickets: (eventId, params = {}) => s.request("GET", `/events/${id(eventId)}/tickets${query(params)}`),
+      partnerTerms: (eventId) => s.request("GET", `/events/${id(eventId)}/partner-terms`),
+      setPartnerTerms: (eventId, fields) => s.request("PUT", `/events/${id(eventId)}/partner-terms`, fields),
+      partnerSales: (eventId) => s.request("GET", `/events/${id(eventId)}/partner-sales`),
+      retryRefunds: (eventId) => s.request("POST", `/events/${id(eventId)}/refunds/retry`, {}),
+      /** signed: date, venue, time zone */
+      changeDetails: (eventId, fields) => s.request("PATCH", `/events/${id(eventId)}/details`, fields, { signed: true }),
+      /** signed: cancel({ refundMode: "auto" | "manual", reason? }) */
+      cancel: (eventId, fields) => s.request("POST", `/events/${id(eventId)}/cancel`, fields, { signed: true }),
+      /** signed: refund every buyer of a canceled event (manual refund mode) */
+      refundAll: (eventId) => s.request("POST", `/events/${id(eventId)}/refunds/refund-all`, {}, { signed: true }),
+    };
+    this.ticketTypes = {
+      /** sale / entry windows are signed automatically; other fields (order, unlock rules) are not */
+      schedule: (ticketTypeId, fields) => s.request("PATCH", `/ticket-types/${id(ticketTypeId)}/schedule`, fields, { signed: WINDOWS.some((k) => fields && fields[k] !== undefined) }),
+    };
+    this.tickets = {
+      refund: (ticketId) => s.request("POST", `/tickets/${id(ticketId)}/refund`, {}, { signed: true }),
+      refundInfo: (ticketId) => s.request("GET", `/tickets/${id(ticketId)}/refund-info`),
+    };
+    this.discountCodes = {
+      list: (eventId) => s.request("GET", `/events/${id(eventId)}/discount-codes`),
+      create: (eventId, fields) => s.request("POST", `/events/${id(eventId)}/discount-codes`, fields),
+      update: (codeId, fields) => s.request("PATCH", `/discount-codes/${id(codeId)}`, fields),
+      delete: (codeId) => s.request("DELETE", `/discount-codes/${id(codeId)}`),
+    };
+  }
+
+  stats() { return this.request("GET", "/stats"); }
+
+  async #sign(method, url, bodyBytes) {
+    if (!this.#confirmPem) throw new GembaTicketError({ status: 0, code: "confirmation_key_missing", message: "This action needs confirmKey (the PEM from dashboard → Settings → API)" });
+    const subtle = globalThis.crypto && globalThis.crypto.subtle;
+    if (!subtle) throw new GembaTicketError({ status: 0, code: "unsupported", message: "Web Crypto (Ed25519) is not available in this runtime" });
+    if (!this.#signKey) this.#signKey = await subtle.importKey("pkcs8", pemToDer(this.#confirmPem), { name: "Ed25519" }, false, ["sign"]);
+    const u = new URL(url);
+    const ts = String(Math.floor(Date.now() / 1000));
+    const nonce = hex(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+    const bodyHash = hex(await subtle.digest("SHA-256", bodyBytes || new Uint8Array(0)));
+    const msg = new TextEncoder().encode(["GT-CONFIRM-1", method, u.pathname + u.search, bodyHash, ts, nonce].join("\n"));
+    return { "X-GT-Timestamp": ts, "X-GT-Nonce": nonce, "X-GT-Signature": b64(await subtle.sign({ name: "Ed25519" }, this.#signKey, msg)) };
+  }
+
+  async request(method, path, body, { signed = false, poster, posterName } = {}) {
+    const url = this.baseUrl + path;
+    const headers = { Authorization: `Bearer ${this.#key}`, Accept: "application/json" };
+    if (typeof process !== "undefined" && process.versions && process.versions.node) headers["User-Agent"] = `gembaticket-sdk-js/${VERSION}`;
+    let payload;
+    if (poster !== undefined && poster !== null) {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries(body || {})) if (v !== undefined && v !== null) fd.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+      fd.set("poster", poster instanceof Blob ? poster : new Blob([poster]), posterName);
+      payload = fd;
+    } else if (body !== undefined) {
+      payload = new TextEncoder().encode(JSON.stringify(body));
+      headers["Content-Type"] = "application/json";
+    }
+    if (signed) Object.assign(headers, await this.#sign(method, url, payload instanceof Uint8Array ? payload : undefined));
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), this.timeoutMs) : null;
+    let res, text;
+    try {
+      try { res = await this.#fetch(url, { method, headers, body: payload, signal: ctrl ? ctrl.signal : undefined }); }
+      catch (e) { throw new GembaTicketError({ status: 0, code: e && e.name === "AbortError" ? "timeout" : "network_error", message: e && e.message }); }
+      const lim = res.headers.get("x-ratelimit-limit");
+      if (lim) this.rateLimit = { limit: Number(lim), remaining: Number(res.headers.get("x-ratelimit-remaining")) };
+      try { text = await res.text(); } catch (e) { throw new GembaTicketError({ status: 0, code: "network_error", message: e && e.message }); }
+    } finally { if (timer) clearTimeout(timer); }
+    if (!res.ok) {
+      let e = {};
+      try { const b = JSON.parse(text); if (b && typeof b.error === "object" && b.error) e = b.error; } catch { /* not json */ }
+      throw new GembaTicketError({ status: res.status, code: typeof e.code === "string" ? e.code : undefined, message: typeof e.message === "string" ? e.message : undefined, retryAfter: retryAfterOf(res.headers.get("retry-after")) });
+    }
+    return parseJson(text, res.status);
+  }
+
+  toJSON() { return { key: this.#key.slice(0, 12) + "…", baseUrl: this.baseUrl, mode: this.mode, confirmKey: this.#confirmPem ? "set" : null }; }
+  [INSPECT]() { return `GembaTicketOrganizer { key: '${this.#key.slice(0, 12)}…', mode: '${this.mode}', confirmKey: ${this.#confirmPem ? "'set'" : "null"} }`; }
 }
 
 export default GembaTicket;
