@@ -218,3 +218,13 @@ public IP, no redirects, 10 s / 15 s, ≤ 64 KB; 3 immediate attempts (2 s, 4 s)
 first failure and every 24 h; an endpoint failing for 72 h is switched off. Tick every 10 s in the API (lease per row). Env:
 `ORG_WEBHOOK_RETRY_INTERVAL_SEC`, `ORG_WEBHOOK_WINDOW_SEC`, `ORG_WEBHOOK_REMINDER_SEC`, `ORG_WEBHOOK_KEEP_DAYS`.
 
+### Security audit 5 (16.12.2026) — API-visible changes
+- `POST /api/auth/2fa/request-code` — e-mails the code (purpose `2fa_change`) that changing two-factor sign-in now needs besides the
+  password when the method is e-mail (`emailCode` in `/2fa/totp/setup`, `/2fa/method`, `/otp-login-pref`); refusals are 403.
+- `PUT /api/dashboard/payment-connection`: once any key or the secret exists, every change needs the second factor (checked first).
+- Organizer API: keys, the confirmation key and webhooks need two-factor sign-in; one confirmation key per mode (`X-GT-Mode` when it
+  is set); password reset / change and `POST /api/auth/logout-all` revoke org keys, clear both confirmation keys, switch webhooks off.
+- GembaPay `dispute.created` / `dispute.closed` → `Ticket.disputedAt` (refused at the door until won) + `payment.problem` webhook.
+- Public `GET /api/events[/:id]` returns an allow-list of public fields (no organizer e-mail / wallet).
+- Catalog test keys: samples + the key owner's test events + test events with partner sales on.
+

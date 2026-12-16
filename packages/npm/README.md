@@ -53,6 +53,8 @@ Terms: https://gembaticket.com/api-terms · License: MIT
 
 ## Changelog
 
+- **1.5.1** — security audit 5: the Organizer client never follows a redirect (a signed request is never re-sent elsewhere);
+  the Organizer API's confirmation key is now one per mode (test / live) — generate one for each in the dashboard.
 - **1.5.0** — the **Organizer API**: `GembaTicketOrganizer` manages your own events from your server (create, edit, deploy,
   tickets, discount codes, partner terms, statistics); dangerous actions (cancel, refunds, date / venue, sale and entry windows)
   are signed with your Ed25519 confirmation key (`confirmKey`, the PEM from the dashboard), which never leaves your server.

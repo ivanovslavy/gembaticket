@@ -1,7 +1,7 @@
 // gembaticket (npm) — the GembaTicket Catalog API (and, since 1.5.0, the Organizer API) for JavaScript (Node ≥ 20.19, Deno, Bun, browsers). No dependencies.
 // Docs: https://docs.gembaticket.com/catalog-api · OpenAPI: https://api.gembaticket.com/v1/openapi.json
 const DEFAULT_BASE = "https://api.gembaticket.com/v1";
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const KEY_RE = /^gt_(pub|sec)_(live|test)_[0-9A-Za-z]{32,40}$/;
 const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_CHARS = 4_000_000; // ~ the total size of the cached JSON texts
@@ -305,7 +305,8 @@ export class GembaTicketOrganizer {
     const timer = ctrl ? setTimeout(() => ctrl.abort(), this.timeoutMs) : null;
     let res, text;
     try {
-      try { res = await this.#fetch(url, { method, headers, body: payload, signal: ctrl ? ctrl.signal : undefined }); }
+      // 1.5.1 (audit 5): never follow a redirect — a signed request is never re-sent to another address
+      try { res = await this.#fetch(url, { method, headers, body: payload, redirect: "error", signal: ctrl ? ctrl.signal : undefined }); }
       catch (e) { throw new GembaTicketError({ status: 0, code: e && e.name === "AbortError" ? "timeout" : "network_error", message: e && e.message }); }
       const lim = res.headers.get("x-ratelimit-limit");
       if (lim) this.rateLimit = { limit: Number(lim), remaining: Number(res.headers.get("x-ratelimit-remaining")) };
