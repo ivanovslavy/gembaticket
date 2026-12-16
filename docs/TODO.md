@@ -132,4 +132,4 @@ WhatsApp / Telegram / Facebook / X; QR от връзката — PNG 1024 px и 
 Docs: нова страница /share-your-event (EN/BG/ES).
 
 ## Зависимости (16.12.2026)
-- [ ] npm audit (prod): 1 moderate — `semver` ReDoS (идва от wagmi → @wagmi/connectors → @metamask/*) в таблото и сайта. Нова находка, не от промените днес; да се провери дали има поправена версия (override) — с тест на входа с портфейл.
+- [x] npm audit: `semver` ReDoS (wagmi → @metamask/*) — оправено 16.12 с `npm audit fix` във всичките 4 фронтенда (dashboard/web/admin 7.7.4 → 7.8.6, docs 6.3.1 → 6.3.2; само lockfile), build + браузърна проверка (вкл. прозореца за вход с портфейл). npm audit: 0.
