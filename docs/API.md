@@ -205,3 +205,16 @@ the browser (Web Crypto). After a verified signature the router sets `req.apiCon
 the 2FA code. Dashboard: `GET /api/dashboard/org-api`, `POST …/request-code`, `POST …/keys`, `POST …/keys/:id/rotate`, `DELETE …/keys/:id`.
 Limits in `.env`: `ORG_API_*` (read/write per minute and day, deploys, dangerous actions per day, `ORG_API_TEST_FACTOR`,
 `ORG_API_LIMIT_FACTORS` = JSON { organizerId: factor } for a higher limit set by the admin).
+
+### Webhooks to the organizer's system (16.12.2026)
+`services/orgWebhooks.js` · tables `OrganizerWebhook` (≤ 2 per organizer and mode, chosen `events[]`, secret encrypted) and
+`OrganizerWebhookDelivery` (30 days). Dashboard: `GET/POST /api/dashboard/org-api/webhooks`, `PATCH/DELETE …/webhooks/:id`
+(new address / changed address / `…/rotate` need the second factor), `POST …/webhooks/:id/test`, `GET …/webhooks/:id/deliveries`,
+`POST …/deliveries/:id/resend`. Events: `order.paid` (buyer e-mail only), `ticket.refunded` (outbox `Ticket.orgRefundNotifiedAt`),
+`refund.failed`, `payment.problem`, `event.deployed`, `event.deploy_failed`, `event.sold_out`, `event.ended`, `event.canceled`,
+`ticket.checked_in`, `partner.statement.issued` — most come from `notificationService.notify()` (independent of the in-app prefs).
+Delivery: POST `{ id: evt_…, event, mode, createdAt, data }`, `X-GembaTicket-Signature: t=…,v1=HMAC-SHA256(secret, t.body)`, pinned
+public IP, no redirects, 10 s / 15 s, ≤ 64 KB; 3 immediate attempts (2 s, 4 s), then hourly until 72 h → `exhausted`; e-mail at the
+first failure and every 24 h; an endpoint failing for 72 h is switched off. Tick every 10 s in the API (lease per row). Env:
+`ORG_WEBHOOK_RETRY_INTERVAL_SEC`, `ORG_WEBHOOK_WINDOW_SEC`, `ORG_WEBHOOK_REMINDER_SEC`, `ORG_WEBHOOK_KEEP_DAYS`.
+
