@@ -11,3 +11,4 @@
 .gembaticket-events .gtev-price{font-weight:600}
 .gembaticket-events .gtev-buy{background:var(--gtev-accent);color:var(--gtev-accent-fg)!important;text-decoration:none!important;padding:7px 14px;border-radius:10px;font-weight:600;font-size:13px}
 .gembaticket-events .gtev-by{margin-top:10px;font-size:12px;color:var(--gtev-muted);text-align:right}.gembaticket-events .gtev-by a{color:inherit}
+.gembaticket-events .gtev-test{display:inline-block;background:#f59e0b;color:#111;border-radius:4px;padding:0 5px;margin-right:4px;font-size:11px;letter-spacing:.04em}

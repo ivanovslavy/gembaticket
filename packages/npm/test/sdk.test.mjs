@@ -1,4 +1,5 @@
-// Runs against the live API with a temporary TEST key (sample events) and LIVE key (2 events made listable for the run).
+// Runs against the live API with a temporary TEST key (sample events + the organizers' test events) and LIVE key (2 temporary
+// live events made for the run).
 // Without GT_TEST_KEY / GT_LIVE_KEY / GT_SEC_TEST_KEY those tests are skipped; test/offline.test.mjs needs no key.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,12 +12,14 @@ test("constructor refuses a missing or malformed key", () => {
   assert.throws(() => new GembaTicket({}), TypeError);
   assert.throws(() => new GembaTicket({ key: "abc" }), TypeError);
 });
-test("test key: the three sample events, in Bulgarian", needT, async () => {
+test("test key: the three sample events (+ the organizers' test events, 1.4.0), in Bulgarian", needT, async () => {
   const gt = new GembaTicket({ key: T, lang: "bg" });
   const p = await gt.events.list();
-  assert.equal(p.total, 3); assert.ok(p.data.every((e) => e.test && e.id.startsWith("test-")));
-  assert.equal(p.data[0].location.city.name, "Варна");
-  assert.equal((await gt.events.list({ segment: "sports" })).data.length, 1);
+  const samples = p.data.filter((e) => e.test);
+  assert.equal(samples.length, 3); assert.ok(samples.every((e) => e.id.startsWith("test-") && e.mode === "test"));
+  assert.ok(p.data.every((e) => e.mode === "test")); assert.equal(p.total, p.data.length);
+  assert.equal(samples[0].location.city.name, "Варна");
+  assert.equal((await gt.events.list({ segment: "sports" })).data.filter((e) => e.test).length, 1);
   assert.ok(gt.rateLimit && gt.rateLimit.limit === 600);
 });
 test("get: one event, and null when it is not in the catalog", needT, async () => {

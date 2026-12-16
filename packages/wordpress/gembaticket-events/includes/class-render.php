@@ -13,9 +13,9 @@ defined('ABSPATH') || exit;
 final class GembaTicket_Events_Render
 {
     private const T = [
-        'en' => ['buy' => 'Tickets', 'from' => 'from', 'sold' => 'Sold out', 'soon' => 'On sale soon', 'closed' => 'Sales closed', 'ended' => 'Ended', 'canceled' => 'Canceled', 'none' => 'No upcoming events.', 'by' => 'Tickets: GembaTicket', 'free' => 'Free'],
-        'bg' => ['buy' => 'Билети', 'from' => 'от', 'sold' => 'Изчерпани', 'soon' => 'Скоро в продажба', 'closed' => 'Продажбата е затворена', 'ended' => 'Приключило', 'canceled' => 'Отменено', 'none' => 'Няма предстоящи събития.', 'by' => 'Билети: GembaTicket', 'free' => 'Безплатно'],
-        'es' => ['buy' => 'Entradas', 'from' => 'desde', 'sold' => 'Agotado', 'soon' => 'Pronto a la venta', 'closed' => 'Venta cerrada', 'ended' => 'Finalizado', 'canceled' => 'Cancelado', 'none' => 'No hay próximos eventos.', 'by' => 'Entradas: GembaTicket', 'free' => 'Gratis'],
+        'en' => ['test' => 'TEST', 'buy' => 'Tickets', 'from' => 'from', 'sold' => 'Sold out', 'soon' => 'On sale soon', 'closed' => 'Sales closed', 'ended' => 'Ended', 'canceled' => 'Canceled', 'none' => 'No upcoming events.', 'by' => 'Tickets: GembaTicket', 'free' => 'Free'],
+        'bg' => ['test' => 'ТЕСТ', 'buy' => 'Билети', 'from' => 'от', 'sold' => 'Изчерпани', 'soon' => 'Скоро в продажба', 'closed' => 'Продажбата е затворена', 'ended' => 'Приключило', 'canceled' => 'Отменено', 'none' => 'Няма предстоящи събития.', 'by' => 'Билети: GembaTicket', 'free' => 'Безплатно'],
+        'es' => ['test' => 'PRUEBA', 'buy' => 'Entradas', 'from' => 'desde', 'sold' => 'Agotado', 'soon' => 'Pronto a la venta', 'closed' => 'Venta cerrada', 'ended' => 'Finalizado', 'canceled' => 'Cancelado', 'none' => 'No hay próximos eventos.', 'by' => 'Entradas: GembaTicket', 'free' => 'Gratis'],
     ];
     private const FILTERS = ['country', 'city', 'segment', 'genre', 'sub_genre', 'from', 'to', 'q', 'organizer', 'sort'];
     private const GEN = 'gembaticket_events_cache_gen';
@@ -167,7 +167,9 @@ final class GembaTicket_Events_Render
         if ($img !== '' && str_starts_with($img, 'https://')) {
             $h .= '<div class="gtev-img"><img src="' . esc_url($img) . '" alt="" loading="lazy" decoding="async"></div>';
         }
-        $h .= '<div class="gtev-body"><div class="gtev-when">' . esc_html((string) $when) . '</div><h3 class="gtev-name">' . esc_html($name) . '</h3>';
+        // 1.4.0: a TEST event (Catalog API `mode`, only test keys receive one) is marked, so it is never taken for a real one
+        $test = ($e['mode'] ?? '') === 'test' || !empty($e['test']);
+        $h .= '<div class="gtev-body"><div class="gtev-when">' . ($test ? '<span class="gtev-test">' . esc_html($t['test']) . '</span> ' : '') . esc_html((string) $when) . '</div><h3 class="gtev-name">' . esc_html($name) . '</h3>';
         if ($place !== '') { $h .= '<div class="gtev-where">' . esc_html($place) . '</div>'; }
         // 1.3.0: the performers the organizer set for the event (Catalog API `performers`, since 15.12.2026)
         $who = [];

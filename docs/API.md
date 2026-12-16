@@ -5,6 +5,8 @@ Base URL (dev): `http://localhost:3100`
 
 Auth: `Authorization: Bearer <JWT>` unless noted "public". Scanner endpoints accept either a scanner-JWT or the plain `X-Scanner-Key: <apiKey>` header.
 
+**Test / live mode (16.12.2026, Stripe model).** Every event is `mode: "test"` or `"live"` for good. The dashboards send the mode on screen as `X-GT-Mode: test|live` (anything else = live): `/api/dashboard/stats`, `/events`, event creation (needs the GembaPay key of that mode), the partner's listings and sales follow it. Test events are never in public lists, the sitemap, JSON-LD or the live catalog; they open by their link (`mode` in `GET /api/events/:id`). The payment of an order is checked with the key of the event's mode, and GembaPay's `isTestMode` must match the event's mode, otherwise the payment is ignored.
+
 Response convention: `200 OK { … }` on success, `4xx { error: string }` on client error, `5xx { error: string }` on server error. `429` on rate limits.
 
 Times: every date/time an organizer sends (event date, ticket-type sale and entry windows, discount-code validity) may be the venue's **wall-clock** (`"2026-12-01T18:00"`), read in the event's IANA time zone (`Event.timezone`); an ISO string with an offset is taken as-is. Instants are stored in UTC.
@@ -68,7 +70,8 @@ Times: every date/time an organizer sends (event date, ticket-type sale and entr
 | POST | `/refunds/request-otp` · `/tickets/:id/refund` | **Refund one ticket** `{ code }` (2FA) — the price paid, from the organizer's GembaPay account; the buyer is e-mailed, the gate refuses the ticket. |
 | POST | `/events/:id/refunds/refund-all` | `{ code }` (2FA) — a canceled event with manual refunds: refund every buyer now. |
 | PATCH | `/ticket-types/:id/schedule` | Sale window, unlock rules, sort order, entry window (venue wall-clock). |
-| GET / PUT | `/payment-connection` | The organizer's GembaPay API key + webhook secret (stored encrypted). |
+| GET / PUT | `/payment-connection` | The organizer's GembaPay API keys — a `gembapay_test_…` and a `gembapay_live_…` key, each in its own slot (the mode is read from the key) — and ONE webhook secret (stored encrypted). Replacing a saved key or the secret needs the second factor (403 otherwise). |
+| GET / POST | `/test-data` · `/test-data/delete` | Test / live mode: what *Delete test data* would remove; `{ confirm: "DELETE" }` removes every TEST event of the organizer with its tickets, scans, codes, scanners and partner listings (never a live event). |
 | GET / POST / PUT | `/notifications`, `/notifications/read`, `/notifications/prefs` | In-app notifications (incl. `event_canceled`, `event_ended`, `refund_failed`). |
 
 ## Dashboard — zones, scanners, chain actions

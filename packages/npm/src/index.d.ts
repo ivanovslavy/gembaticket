@@ -8,6 +8,8 @@ export interface TicketType {
 }
 export interface CatalogEvent {
   id: string; url: string; buyUrl: string; name: string; description: string | null; status: "active" | "ended" | "canceled";
+  /** 1.4.0: "test" — a test event (test payments, never listed/indexed; only test keys see it); "live" — a real event. */
+  mode: "test" | "live";
   category: { segment: KeyName | null; genre: KeyName | null; subGenre: KeyName | null };
   location: { venue: string | null; addressLine: string | null; postalCode: string | null; city: KeyName | null; country: { code: string; name: string } | null; timezone: string | null };
   startsAt: string; endsAt: string | null; images: { url: string }[]; ticketTypes: TicketType[];
@@ -15,7 +17,7 @@ export interface CatalogEvent {
   priceRange: { min: string; max: string; currency: string } | null; organizer: { id: string; name: string | null; url: string | null } | null;
   /** Performers / artists in the organizer's order (since 1.3.0; empty when not set). */
   performers: { name: string; type: "person" | "group" }[]; updatedAt: string;
-  /** Present (true) only on test-mode sample events. */
+  /** Present (true) only on the fixed sample events (test-0001 …) of the test catalog. */
   test?: boolean;
   /** Only for partners with approved sales, when the organizer allows partner sales: commission in %. */
   partnerFeePercent?: number;

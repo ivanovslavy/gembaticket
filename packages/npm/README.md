@@ -19,7 +19,8 @@ const all = await gt.feed();                        // every active event; gt.fe
 ```
 
 - **Keys:** create a free public key in the dashboard (*Partner & API keys*) and allow your domains. Test keys
-  (`gt_pub_test_…`) return three sample events. The domain list applies to browsers; calls from your server carry no
+  (`gt_pub_test_…`) return the organizers' **test events** (bought with test payments, never listed nor indexed) and
+  three sample events; live keys return only live events. Every event carries `mode` (`"test"` | `"live"`). The domain list applies to browsers; calls from your server carry no
   `Origin` and are limited per key and IP (10 000 a day per public key from one IP).
 - **Caching:** unchanged answers are served from memory by `ETag` (a `304`); at most 200 answers / ~4 MB, cursor pages
   and partner data are never kept, and every call returns a fresh copy. `cache: false` turns it off.
@@ -42,6 +43,8 @@ Terms: https://gembaticket.com/api-terms · License: MIT
 
 ## Changelog
 
+- **1.4.0** — test / live mode: every event carries `mode` (`"test"` | `"live"`); a test key now also returns the
+  organizers' test events (and orders from them are paid with GembaPay test payments, never commission). Types only.
 - **1.3.0** — events carry `performers` (`[{ name, type: "person" | "group" }]`) and `organizer.url`; `organizer.name` is the
   organizer's public name for that event when set (types; the client needed no change).
 - **1.2.0** — audit fixes: `verifyWebhook` throws on an empty secret and uses Web Crypto (no `node:` import, no

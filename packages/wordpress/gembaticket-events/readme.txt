@@ -4,7 +4,7 @@ Tags: events, tickets, event calendar, ticketing, shortcode
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ GembaTicket is an event-ticketing platform. This plugin shows its events — pic
 * English, Bulgarian and Spanish; light, dark or the visitor's theme.
 * Every buy link carries your partner code, so the sales you bring are attributed to you.
 
-You need a free public key: sign in at dashboard.gembaticket.com, open "Partner & API keys" and create a public key. The plugin calls the API from your server, so the key's list of domains (which limits use in browsers) does not apply to it; a public key allows 10 000 calls a day from one server, and the cache keeps the plugin far below that. Test keys (gt_pub_test_…) show sample events only.
+You need a free public key: sign in at dashboard.gembaticket.com, open "Partner & API keys" and create a public key. The plugin calls the API from your server, so the key's list of domains (which limits use in browsers) does not apply to it; a public key allows 10 000 calls a day from one server, and the cache keeps the plugin far below that. Test keys (gt_pub_test_…) show the organizers' test events (marked TEST; bought with test payments only) and sample events; live keys show only real events.
 
 The price shown is the lowest price of the tickets on sale now; when none is on sale the card says why (on sale soon, sold out, sales closed). If the API cannot be reached, the last list loaded (up to 6 hours old) is shown and the API is asked again at most once a minute.
 
@@ -50,6 +50,9 @@ No.
 
 == Changelog ==
 
+= 1.4.0 =
+* Test / live mode (Catalog API 1.4.0): with a test key the list shows the organizers' test events next to the sample events; every test event is marked TEST on its card.
+
 = 1.3.1 =
 * Security: copies downloaded from gembaticket.com install an update only when its package carries our Ed25519 signature (checked before installing).
 * The block's own version number matches the plugin's.
@@ -69,6 +72,9 @@ No.
 * First release: shortcode, block, settings, server-side cache.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Test events are marked TEST (test keys only).
 
 = 1.3.1 =
 Signed updates for copies from gembaticket.com; block version fixed.

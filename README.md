@@ -79,7 +79,8 @@ A full walk-through lives in [`docs/DASHBOARD.md`](./docs/DASHBOARD.md) and [`do
 - **Cancel or let it end** — cancel with automatic or manual refunds (buyers e-mailed, tickets void at the gate); events end on their own when the last entry window closes.
 - **CSV export** — every ticket with price paid, discount, NFT claim, scan and refund status.
 - **Venue time zones** — every date and time is the venue's local time, wherever the organizer edits from.
-- **GembaPay (with KYC) is the payment provider** — organizers register with GembaPay, complete its verification, and add their API key + webhook secret in settings before they can sell (test keys work before verification; until full verification GembaPay limits live volume to €3,000/month and €100/day). Funds settle directly to the organizer (Stripe / PayPal); **refunds are the organizer's decision and are paid from their own GembaPay balance** — from GembaPay's refund dashboard, or from the GembaTicket dashboard: refund a single ticket, or cancel an event with automatic refunds (two-factor confirmed).
+- **Test mode and live mode** (as in Stripe) — a Test / Live switch in the dashboard: test events take only GembaPay test payments, are never listed nor indexed (open by link, with a TEST banner on the page, the ticket and the e-mails), test sales never earn partner commission, and *Delete test data* removes them; live events take only real payments.
+- **GembaPay (with KYC) is the payment provider** — organizers register with GembaPay, complete its verification, and add their API keys (a test and/or a live key) + one webhook secret in settings before they can sell (test keys work before verification; until full verification GembaPay limits live volume to €3,000/month and €100/day). Funds settle directly to the organizer (Stripe / PayPal); **refunds are the organizer's decision and are paid from their own GembaPay balance** — from GembaPay's refund dashboard, or from the GembaTicket dashboard: refund a single ticket, or cancel an event with automatic refunds (two-factor confirmed).
 
 ### For attendees
 - **No account required** — your ticket is delivered **by email** and opens directly from there; signing up is optional. An account you do create on the storefront is a **buyer account** (`role="buyer"`, the default): it holds your tickets and nothing else. Buying never grants organizer tools.
@@ -132,7 +133,7 @@ Any website or app can show GembaTicket events — images, prices, a buy link �
   `updatedSince`), machine-readable description at [`/v1/openapi.json`](https://api.gembaticket.com/v1/openapi.json).
   An embeddable **events widget** (`https://api.gembaticket.com/widget/v1.js`, two lines of HTML, no cookies,
   Shadow DOM, ~4 KB gzip) shows the cards with a buy link. Limits 600/min per key, a day 50 000 per secret key and 10 000 per public key from one IP; `ETag`/`304`; no personal or payment data in any answer. Test keys
-  return three sample events. Guide: [docs.gembaticket.com/catalog-api](https://docs.gembaticket.com/catalog-api).
+  return the organizers' test events and three sample events; live keys only live events (every event carries `mode`). Guide: [docs.gembaticket.com/catalog-api](https://docs.gembaticket.com/catalog-api).
 - **Official packages** (MIT; the plugin GPL-2.0-or-later): npm [`gembaticket`](https://www.npmjs.com/package/gembaticket)
   (source `packages/npm`), PHP [`gembaticket/sdk`](https://packagist.org/packages/gembaticket/sdk) (source [github.com/ivanovslavy/gembaticket-php](https://github.com/ivanovslavy/gembaticket-php)),
   and the WordPress plugin **GembaTicket Events** (source `packages/wordpress/gembaticket-events`, download
