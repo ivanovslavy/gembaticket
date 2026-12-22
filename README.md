@@ -237,9 +237,9 @@ welcomes them, so the retirement is a content decision, not a posture change —
 
 ## Company
 
-GEMBA EOOD (EIK: 208656371), Varna, Bulgaria.
+GEMBA LTD (EIK: 208656371), Varna, Bulgaria.
 Contact: **hello@gembaticket.com** · Managing Director: Slavcho Ivanov.
 
 ## License
 
-Smart-contract source under `blockchain/contracts/` **is published and MIT-licensed** — every `.sol` file begins `// SPDX-License-Identifier: MIT`. Documentation in this repository is **© 2024-2026 GEMBA EOOD. All rights reserved**; audit reports and deployment artifacts are published for transparency. The application source — `backend/`, `frontend/`, `scanner/` — is **not published** and remains proprietary. See individual files for details.
+Smart-contract source under `blockchain/contracts/` **is published and MIT-licensed** — every `.sol` file begins `// SPDX-License-Identifier: MIT`. Documentation in this repository is **© 2024-2026 GEMBA LTD. All rights reserved**; audit reports and deployment artifacts are published for transparency. The application source — `backend/`, `frontend/`, `scanner/` — is **not published** and remains proprietary. See individual files for details.

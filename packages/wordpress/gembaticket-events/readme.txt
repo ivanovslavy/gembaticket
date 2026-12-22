@@ -4,7 +4,7 @@ Tags: events, tickets, event calendar, ticketing, shortcode
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Shortcode attributes: `country`, `city`, `segment`, `genre`, `sub_genre`, `from`
 
 == External services ==
 
-This plugin connects to the GembaTicket Catalog API (https://api.gembaticket.com) to load the events it shows. It sends your public key and the filters you set (country, city, category, dates, language, number of events) from your server when a page with the shortcode or block is rendered and the cache has expired. No data about your visitors is sent. The service is provided by GEMBA EOOD: API Terms of Use https://gembaticket.com/api-terms, Privacy Policy https://gembaticket.com/privacy. Event pictures are loaded by the visitor's browser from api.gembaticket.com or ipfs.gembaticket.com (the organizer's uploaded picture), and the "Tickets" link opens gembaticket.com.
+This plugin connects to the GembaTicket Catalog API (https://api.gembaticket.com) to load the events it shows. It sends your public key and the filters you set (country, city, category, dates, language, number of events) from your server when a page with the shortcode or block is rendered and the cache has expired. No data about your visitors is sent. The service is provided by GEMBA LTD: API Terms of Use https://gembaticket.com/api-terms, Privacy Policy https://gembaticket.com/privacy. Event pictures are loaded by the visitor's browser from api.gembaticket.com or ipfs.gembaticket.com (the organizer's uploaded picture), and the "Tickets" link opens gembaticket.com.
 
 Copies downloaded from gembaticket.com also check for updates there: when WordPress checks for updates (about twice a day) the plugin reads https://gembaticket.com/downloads/gembaticket-events.json with the standard WordPress request (which names your WordPress version and site address). No other data is sent.
 
@@ -49,6 +49,9 @@ Not for this plugin: it calls the API from your server, which sends no browser o
 No.
 
 == Changelog ==
+
+= 1.4.1 =
+* The service provider's Latin name is GEMBA LTD (Bulgarian Trade Register, 03.12.2026; same company, UIC 208656371). No code change.
 
 = 1.4.0 =
 * Test / live mode (Catalog API 1.4.0): with a test key the list shows the organizers' test events next to the sample events; every test event is marked TEST on its card.
@@ -72,6 +75,9 @@ No.
 * First release: shortcode, block, settings, server-side cache.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Publisher name only (GEMBA LTD); no code change.
 
 = 1.4.0 =
 Test events are marked TEST (test keys only).

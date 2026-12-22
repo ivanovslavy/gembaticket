@@ -53,6 +53,7 @@ Terms: https://gembaticket.com/api-terms · License: MIT
 
 ## Changelog
 
+- **1.5.2** — the publisher's Latin name is GEMBA LTD (Bulgarian Trade Register, 03.12.2026; same company, UIC 208656371): package author and LICENSE. No code change.
 - **1.5.1** — security audit 5: the Organizer client never follows a redirect (a signed request is never re-sent elsewhere);
   the Organizer API's confirmation key is now one per mode (test / live) — generate one for each in the dashboard.
 - **1.5.0** — the **Organizer API**: `GembaTicketOrganizer` manages your own events from your server (create, edit, deploy,

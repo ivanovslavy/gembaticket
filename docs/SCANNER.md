@@ -197,7 +197,7 @@ scanner/
 
 ## License
 
-Proprietary. Copyright 2024-2026 GEMBA EOOD. All rights reserved.
+Proprietary. Copyright 2024-2026 GEMBA LTD. All rights reserved.
 
 
 ---

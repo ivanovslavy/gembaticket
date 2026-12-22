@@ -1,6 +1,6 @@
 {
   "name": "gembaticket",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "GembaTicket Catalog API for JavaScript \u2014 events, categories, places and the feed; partner direct checkout, statements and webhook verification. No dependencies.",
   "type": "module",
   "main": "./src/index.cjs",
@@ -42,6 +42,6 @@
     "email": "contacts@gembaticket.com"
   },
   "license": "MIT",
-  "author": "GEMBA EOOD <contacts@gembaticket.com>",
+  "author": "GEMBA LTD <contacts@gembaticket.com>",
   "sideEffects": false
 }

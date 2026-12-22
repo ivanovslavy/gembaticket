@@ -2,7 +2,7 @@
 
 Audit-grade Solidity layer for **GembaTicket v3**. Direct-settlement event ticketing with optional ERC-721 / ERC-1155 NFT collectibles, deployed as EIP-1167 minimal-proxy clones via a `PlatformRegistry` factory.
 
-**Company:** GEMBA EOOD (EIK: 208656371), Varna, Bulgaria
+**Company:** GEMBA LTD (EIK: 208656371), Varna, Bulgaria
 **Network:** **GembaBlockchain** testnet, chainId **821207** (RPC `https://rpc1.gembascan.io`, explorer `https://testnet.gembascan.io`) — migrated off Ethereum Sepolia on 2026-06-08, see [`../docs/migration-gembablockchain.md`](../docs/migration-gembablockchain.md)
 **Solidity:** 0.8.28
 **Framework:** Hardhat
@@ -167,4 +167,4 @@ The on-chain layer is one of four tiers in the full system. See the parent [`REA
 
 **Smart-contract source in `contracts/` is MIT-licensed** — every `.sol` file begins `// SPDX-License-Identifier: MIT`, and that licence governs it.
 
-The documentation and audit artifacts in this folder (reports, this README, the docs) are © 2024-2026 GEMBA EOOD, published for transparency. The application source — `backend/`, `frontend/`, `scanner/` — is **not published** and remains proprietary.
+The documentation and audit artifacts in this folder (reports, this README, the docs) are © 2024-2026 GEMBA LTD, published for transparency. The application source — `backend/`, `frontend/`, `scanner/` — is **not published** and remains proprietary.

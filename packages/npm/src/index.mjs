@@ -1,7 +1,7 @@
 // gembaticket (npm) — the GembaTicket Catalog API (and, since 1.5.0, the Organizer API) for JavaScript (Node ≥ 20.19, Deno, Bun, browsers). No dependencies.
 // Docs: https://docs.gembaticket.com/catalog-api · OpenAPI: https://api.gembaticket.com/v1/openapi.json
 const DEFAULT_BASE = "https://api.gembaticket.com/v1";
-const VERSION = "1.5.1";
+const VERSION = "1.5.2";
 const KEY_RE = /^gt_(pub|sec)_(live|test)_[0-9A-Za-z]{32,40}$/;
 const CACHE_MAX_ENTRIES = 200;
 const CACHE_MAX_CHARS = 4_000_000; // ~ the total size of the cached JSON texts

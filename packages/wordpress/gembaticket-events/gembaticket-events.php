@@ -3,10 +3,10 @@
  * Plugin Name:       GembaTicket Events
  * Plugin URI:        https://docs.gembaticket.com/sdks
  * Description:       Show GembaTicket events on your site — a shortcode and a block, rendered on the server and cached, with a buy link that carries your partner code.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 6.0
  * Requires PHP:      8.1
- * Author:            GEMBA EOOD
+ * Author:            GEMBA LTD
  * Author URI:        https://gembaticket.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +16,7 @@
 
 defined('ABSPATH') || exit;
 
-define('GEMBATICKET_EVENTS_VERSION', '1.4.0');
+define('GEMBATICKET_EVENTS_VERSION', '1.4.1');
 define('GEMBATICKET_EVENTS_FILE', __FILE__);
 
 require_once __DIR__ . '/includes/class-api.php';
