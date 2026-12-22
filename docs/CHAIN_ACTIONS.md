@@ -13,13 +13,13 @@ After an event is deployed, every change to its on-chain state (supply, sale tog
 
 Organizers are email-and-password users who have never held an EVM wallet. Making them sign transactions would break the product. The contract therefore has an **Operator** role, held by the platform signer by default, that can call the day-to-day functions on the organizer's behalf. The metering described below — the organizer paying `gas + €5` in fiat via GembaPay before the platform sends the transaction — was designed to stop the platform being free-riding labour. **It is dormant.** Live configuration is `FEES_ENABLED=false`, so every action completes gas-only with no GembaPay charge; the mechanics are retained, not deleted, and the amounts below describe the dormant paid mode rather than what an organizer is charged today.
 
-Ownership (2026-10-23): every contract is owned by the platform's offline cold key, so the role keys are always set correctly at deploy. An organizer who wants to control the contract itself asks for ownership in the dashboard; the platform transfers it to their linked wallet, and from then on they can change the operator themselves.
+Ownership (2026-10-23): every contract is owned by the platform's offline cold key, so the role keys are always set correctly at deploy. Ownership never goes to an organizer (the request-ownership feature was removed on 22.12.2026, owner's decision: an owner could cancel or end the event on chain behind the platform's back). Organizers act through the dashboard; the platform executes on chain.
 
 ## Five-role model
 
 | Role | Who holds it | What they can do |
 |---|---|---|
-| **Owner** | The platform's cold key; the organizer's linked wallet only after an approved ownership request | `transferOwnership`, `cancelEvent`, `endEvent`, `setPlatform`, `setMintSigner`, `setOperator`, `setRelayer`, `renounceOperator`, plus everything Operator can do |
+| **Owner** | Always the platform's cold key (never an organizer) | `transferOwnership`, `cancelEvent`, `endEvent`, `setPlatform`, `setMintSigner`, `setOperator`, `setRelayer`, `renounceOperator`, plus everything Operator can do |
 | **Operator** | Platform signer (default); `null` after `renounceOperator` | `toggleSale`, `increaseSupply`, `toggleTicketType`, `increaseTypeSupply`, `addTicketType`, `setTokenURI`, `setTypeURI`, `updateBaseURI`, `setURI` |
 | **Platform** | Platform signer, one-time | `setupEvent` during deploy. Locked after setup. |
 | **Relayer** | A separate broadcasting wallet (`RELAYER_KEY`, held by the signing service `gembaticket-signer` since I6), re-pointed per clone at setup via `setRelayer`; owner-changeable. Added in v3.1. | Broadcasts `claimTicketFor(…)` and **pays the mint gas** |

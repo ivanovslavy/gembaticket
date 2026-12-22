@@ -23,7 +23,7 @@ the request — the dashboard sends `intent: "organizer"` deliberately and every
 
 A buyer account holds tickets. It cannot open any part of this dashboard: `requireOrganizer` sits on
 every `/api/dashboard/*` group and on every authenticated event write (create, deploy, PATCH,
-share-promo, promo-type, edit/request-otp, the ownership routes), plus `/api/stats` and
+share-promo, promo-type, edit/request-otp), plus `/api/stats` and
 `/api/tickets/event/:id`. The answer is `403 { code: "organizer-required" }`, and the dashboard renders
 one page — "This is a buyer account" — instead of a sidebar full of dead links.
 
